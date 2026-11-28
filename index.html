@@ -6,8 +6,6 @@
     <title>จองคิว - HS Perm Center</title>
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
 
-    <!-- นำเข้า Library สำหรับสร้าง QR Code (CDN) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- ตั้งค่าร้าน + ตัวเชื่อมฐานข้อมูล -->
     <script src="api.js"></script>
 
@@ -142,10 +140,16 @@
         }
         .modal-content h3 { font-family: 'Sarabun', sans-serif; color: var(--gold-primary); margin-bottom: 10px; font-size: 1.4rem; font-weight: 500; }
         .modal-content p { font-size: 1rem; color: var(--text-dark); margin-bottom: 25px; line-height: 1.5; }
-        #qrcode { display: flex; justify-content: center; margin-bottom: 10px; }
-        #qrcode img {
-            border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 10px; background: white; border: 1px solid #E0E0E0;
-        }
+        .summary { text-align: left; background: #FBF7EE; border: 1px solid rgba(197,160,89,.3); border-radius: 8px;
+            padding: 14px 16px; margin-bottom: 20px; font-size: .98rem; line-height: 1.8; }
+        .summary b { font-weight: 500; }
+        .btn-line { display: block; width: 100%; padding: 13px; border-radius: 4px; background: #06C755; color: #fff;
+            text-decoration: none; font-weight: 500; font-size: 1.02rem; margin-bottom: 10px; }
+        .btn-line:hover { background: #05a948; }
+        .btn-plain { display: block; width: 100%; padding: 12px; border-radius: 4px; background: #fff; color: var(--gold-hover);
+            border: 1px solid var(--gold-primary); font-family: inherit; font-size: 1rem; cursor: pointer; }
+        .modal-content .hint { font-size: .88rem; color: var(--text-light); margin: 14px 0 0; }
+        button[type="submit"]:disabled { opacity: .6; cursor: wait; transform: none; }
         .close-btn {
             background: none; border: none; font-size: 1.8rem; color: var(--text-light); position: absolute;
             top: 15px; right: 20px; cursor: pointer; transition: color 0.3s;
@@ -224,45 +228,49 @@
                 </div>
             </div>
 
-            <button type="submit">ยืนยันการจองผ่าน LINE</button>
+            <button type="submit" id="submitBtn">ยืนยันการจอง</button>
         </form>
     </div>
 
-    <!-- Modal QR Code สำหรับ Desktop (มีโลโก้) -->
-    <div class="modal-overlay" id="qrModal">
-        <div class="modal-content">
-            <button class="close-btn" id="closeModal">&times;</button>
-            <img src="IMG_7441.jpg" alt="Logo" class="modal-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
-            <h3>ยืนยันการจอง</h3>
-            <p>แสกน QR นี้ด้วยมือถือเพื่อเปิด LINE<br>และส่งข้อมูลจองคิวให้ทางร้าน</p>
-            <div id="qrcode"></div>
+    <!-- กำลังส่งการจอง -->
+    <div class="modal-overlay" id="loadingModal">
+        <div class="modal-content" style="background: transparent; box-shadow: none; border: none;">
+            <img src="IMG_7441.jpg" alt="Logo" class="modal-logo loading-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
+            <h3 style="color: white; margin-top: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">กำลังส่งการจอง...</h3>
         </div>
     </div>
 
-    <!-- Modal Loading สำหรับ Mobile (โชว์โลโก้เด้งๆ ก่อนเข้า LINE) -->
-    <div class="modal-overlay" id="mobileLoading">
-        <div class="modal-content" style="background: transparent; box-shadow: none; border: none;">
-            <img src="IMG_7441.jpg" alt="Logo" class="modal-logo loading-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
-            <h3 style="color: white; margin-top: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">กำลังเปิดแอป LINE...</h3>
+    <!-- ผลการจอง -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal" aria-label="ปิด">&times;</button>
+            <img src="IMG_7441.jpg" alt="Logo" class="modal-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
+            <h3 id="resultTitle"></h3>
+            <p id="resultText"></p>
+            <div class="summary" id="resultSummary"></div>
+            <a class="btn-line" id="lineBtn" target="_blank" rel="noopener">💬 ทักแชทร้านทาง LINE</a>
+            <button class="btn-plain" id="doneBtn">เสร็จสิ้น</button>
+            <p class="hint" id="resultHint"></p>
         </div>
     </div>
 
     <script>
-        // โลโก้สำรองกรณีหาไฟล์รูปไม่เจอ (via.placeholder.com ปิดบริการแล้ว)
+        // โลโก้สำรองกรณีหาไฟล์รูปไม่เจอ
         var LOGO_FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/>' +
             '<text x="50" y="58" font-family="Georgia,serif" font-size="26" fill="#C5A059" text-anchor="middle">HS</text></svg>');
 
         const LINE_OA_ID = HS.LINE_OA_ID;
+        const $ = id => document.getElementById(id);
+        const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-        const form = document.getElementById('bookingForm');
-        const qrModal = document.getElementById('qrModal');
-        const mobileLoading = document.getElementById('mobileLoading');
-        const closeModal = document.getElementById('closeModal');
-        const qrcodeContainer = document.getElementById('qrcode');
-        const dateInput = document.getElementById('date');
-        const serviceSelect = document.getElementById('service');
-        const stylistSelect = document.getElementById('stylist');
+        const form = $('bookingForm');
+        const dateInput = $('date');
+        const serviceSelect = $('service');
+        const stylistSelect = $('stylist');
+        const submitBtn = $('submitBtn');
+        const loadingModal = $('loadingModal');
+        const resultModal = $('resultModal');
 
         // ----- รายการบริการ (แก้ไขได้ใน api.js) -----
         HS.SERVICES.forEach(s => serviceSelect.add(new Option(s, s)));
@@ -295,59 +303,68 @@
         const todayStr = getTodayString();
         dateInput.setAttribute('min', todayStr);
 
-        form.addEventListener('submit', function(e) {
+        function showResult(ok, b) {
+            const [y, m, d] = b.date.split('-');
+            const dateTxt = `${d}/${m}/${y}`;
+            $('resultTitle').textContent = ok ? '✅ จองคิวสำเร็จ' : 'ส่งการจองไม่สำเร็จ';
+            $('resultText').textContent = ok
+                ? `ขอบคุณค่ะ คุณ${b.name} ร้านได้รับการจองแล้ว`
+                : 'ระบบขัดข้องชั่วคราว กรุณากดปุ่ม LINE ด้านล่างเพื่อส่งการจองให้ร้านโดยตรง';
+            $('resultSummary').innerHTML =
+                `<b>บริการ:</b> ${esc(b.service)}<br><b>ช่าง:</b> ${esc(b.stylist)}<br>` +
+                `<b>วันที่:</b> ${dateTxt}<br><b>เวลา:</b> ${esc(b.time)}<br><b>เบอร์โทร:</b> ${esc(b.phone)}`;
+
+            // ปุ่ม LINE: ถ้าจองสำเร็จ แค่เปิดแชทร้าน / ถ้าไม่สำเร็จ แนบข้อความการจองไปให้ด้วย
+            const message = `📋 จองคิว HS Perm Center\nชื่อ: ${b.name}\nเบอร์โทร: ${b.phone}\nบริการ: ${b.service}\n` +
+                            `ช่าง: ${b.stylist}\nวันที่: ${dateTxt}\nเวลา: ${b.time}`;
+            $('lineBtn').href = ok
+                ? `https://line.me/R/ti/p/${encodeURIComponent(LINE_OA_ID)}`
+                : `https://line.me/R/oaMessage/${LINE_OA_ID}/?${encodeURIComponent(message)}`;
+            $('lineBtn').textContent = ok ? '💬 ทักแชทร้านทาง LINE (ไม่บังคับ)' : '💬 ส่งการจองทาง LINE';
+            $('doneBtn').hidden = !ok;
+            $('resultHint').textContent = ok
+                ? 'หากต้องการเปลี่ยนแปลงหรือยกเลิก โทร 02 191 4828 หรือทักแชท LINE ได้เลยค่ะ'
+                : 'หรือโทร 02 191 4828';
+            resultModal.classList.add('active');
+        }
+
+        form.addEventListener('submit', async function(e) {
             e.preventDefault();
 
-            const name = document.getElementById('name').value.trim();
-            const phone = document.getElementById('phone').value.trim();
-            const service = serviceSelect.value;
-            const stylist = stylistSelect.value;
-            const rawDate = dateInput.value;
-            const time = document.getElementById('time').value;
+            const booking = {
+                name: $('name').value.trim(),
+                phone: $('phone').value.trim(),
+                service: serviceSelect.value,
+                stylist: stylistSelect.value,
+                date: dateInput.value,
+                time: $('time').value
+            };
 
-            if (rawDate < todayStr) {
+            if (booking.date < todayStr) {
                 alert('กรุณาเลือกวันที่ตั้งแต่วันนี้เป็นต้นไป');
                 return;
             }
 
-            // บันทึกการจองลงระบบหลังร้าน (สถานะ "รอยืนยัน")
-            HS.sendBooking({ name, phone, service, stylist, date: rawDate, time });
-
-            const dateParts = rawDate.split('-');
-            const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
-
-            const message = `📋 รายการจองคิวใหม่
-
-คุณ ${name} ต้องการจองคิวรับบริการ
-
-ชื่อ: ${name}
-เบอร์โทร: ${phone}
-บริการ: ${service}
-ช่างผู้เชี่ยวชาญ: ${stylist}
-วันที่: ${formattedDate}
-เวลา: ${time}`;
-            const encodedMessage = encodeURIComponent(message);
-            const lineUrl = `https://line.me/R/oaMessage/${LINE_OA_ID}/?${encodedMessage}`;
-
-            if (window.innerWidth > 768) {
-                qrcodeContainer.innerHTML = "";
-                new QRCode(qrcodeContainer, {
-                    text: lineUrl, width: 180, height: 180,
-                    colorDark : "#2C2C2C", colorLight : "#ffffff",
-                    correctLevel : QRCode.CorrectLevel.L  // L รองรับข้อความภาษาไทยยาวๆ ได้มากกว่า H
-                });
-                qrModal.classList.add('active');
-            } else {
-                mobileLoading.classList.add('active');
-                setTimeout(() => {
-                    window.location.href = lineUrl;
-                    setTimeout(() => { mobileLoading.classList.remove('active'); }, 2000);
-                }, 1500);
+            submitBtn.disabled = true;
+            loadingModal.classList.add('active');
+            let ok = false;
+            try {
+                await HS.book(booking);
+                ok = true;
+            } catch (err) {
+                ok = false;
+            } finally {
+                loadingModal.classList.remove('active');
+                submitBtn.disabled = false;
             }
+            showResult(ok, booking);
+            if (ok) form.reset();
         });
 
-        closeModal.addEventListener('click', () => { qrModal.classList.remove('active'); });
-        qrModal.addEventListener('click', (e) => { if (e.target === qrModal) qrModal.classList.remove('active'); });
+        function closeResult() { resultModal.classList.remove('active'); }
+        $('closeModal').addEventListener('click', closeResult);
+        $('doneBtn').addEventListener('click', closeResult);
+        resultModal.addEventListener('click', (e) => { if (e.target === resultModal) closeResult(); });
     </script>
 </body>
 </html>
