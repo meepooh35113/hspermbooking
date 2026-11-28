@@ -66,6 +66,7 @@ function handle_(action, p) {
         expenses: rows_('Expenses').filter(x => String(x.date).indexOf(p.month) === 0).map(strip_)
       };
     case 'addJob': return withLock_(() => addJob_(p.job));
+    case 'updateJob': return withLock_(() => updateJob_(p.id, p.job));
     case 'deleteJob': return withLock_(() => deleteById_('Jobs', p.id));
     case 'addExpense': return withLock_(() => {
       const x = p.expense || {};
@@ -74,6 +75,12 @@ function handle_(action, p) {
                     amount: Number(x.amount), note: x.note || '', createdAt: new Date().toISOString() };
       append_('Expenses', row);
       return row;
+    });
+    case 'updateExpense': return withLock_(() => {
+      const x = p.expense || {};
+      if (!x.date || !(Number(x.amount) > 0)) throw new Error('กรอกวันที่และจำนวนเงินให้ครบ');
+      return updateById_('Expenses', p.id, { date: x.date, category: x.category || '', item: x.item || '',
+                                             amount: Number(x.amount) });
     });
     case 'deleteExpense': return withLock_(() => deleteById_('Expenses', p.id));
   }
@@ -128,6 +135,19 @@ function addJob_(j) {
   append_('Jobs', row);
   if (j.bookingId) updateById_('Bookings', j.bookingId, { status: 'เสร็จแล้ว' });
   return row;
+}
+
+function updateJob_(id, j) {
+  if (!j || !j.date || !j.stylistId || !(Number(j.price) >= 0)) throw new Error('กรอกข้อมูลงานให้ครบ');
+  const st = rows_('Stylists').find(s => s.id === j.stylistId);
+  if (!st) throw new Error('ไม่พบช่าง');
+  const price = Number(j.price);
+  const commission = Number(j.commission) || 0;
+  const stylistShare = Math.round(price * commission / 100);
+  return updateById_('Jobs', id, { date: j.date, stylistId: st.id, stylistName: st.name, customer: j.customer || '',
+                                   service: j.service || '', price: price, commission: commission,
+                                   stylistShare: stylistShare, shopShare: price - stylistShare,
+                                   payment: j.payment || '', note: j.note || '' });
 }
 
 /* ---------------- ตัวช่วยจัดการชีต ---------------- */
