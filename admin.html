@@ -139,6 +139,14 @@
             box-shadow: 0 20px 50px rgba(0,0,0,.25); }
         dialog#editDialog::backdrop { background: rgba(0,0,0,.45); }
         .act-cell { white-space: nowrap; text-align: right; }
+        tr.exp-row { cursor: pointer; }
+        tr.exp-row:hover td { background: var(--gold-soft); }
+        tr.exp-row .caret { display: inline-block; color: var(--gold-primary); transition: transform .15s; }
+        tr.exp-row.open .caret { transform: rotate(90deg); }
+        tr.det-row > td { background: #FBF8F1; padding: 6px 10px; }
+        .det-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #E6DCC4; }
+        .det-item:last-child { border-bottom: none; }
+        .det-txt small { display: block; color: var(--text-light); }
         .act-cell .btn { margin-left: 4px; }
         @media print { .no-print-actions .act-cell, .no-print-actions th:last-child { display: none; } }
         #toast {
@@ -248,7 +256,7 @@
                 </div>
             </div>
             <div class="kpis" id="sumKpis"></div>
-            <div class="card"><h2>สรุปตามช่าง</h2><div class="table-wrap"><table id="sumStylists"></table></div></div>
+            <div class="card"><h2>สรุปตามช่าง</h2><p class="hint" style="margin:-6px 0 10px">กดที่ชื่อช่างหรือวันที่ เพื่อดูงานแต่ละรายการ แล้วกด ✏️ แก้ หรือ ✕ ลบ ได้เลย</p><div class="table-wrap"><table id="sumStylists"></table></div></div>
             <div class="card"><h2>สรุปรายวัน</h2><div class="table-wrap"><table id="sumDays"></table></div></div>
             <div class="card"><h2>รายจ่ายตามหมวด</h2><div class="table-wrap"><table id="sumExpenses"></table></div></div>
             <div class="card no-print-actions">
@@ -665,7 +673,7 @@ function computeSummary(data) {
     let revenue = 0, stylistPay = 0, shop = 0, expense = 0;
     data.jobs.forEach(j => {
         const k = j.stylistId;
-        byStylist[k] = byStylist[k] || { name: j.stylistName, count: 0, revenue: 0, stylist: 0, shop: 0 };
+        byStylist[k] = byStylist[k] || { id: k, name: j.stylistName, count: 0, revenue: 0, stylist: 0, shop: 0 };
         const s = byStylist[k];
         s.count++; s.revenue += Number(j.price); s.stylist += Number(j.stylistShare); s.shop += Number(j.shopShare);
         byDay[j.date] = byDay[j.date] || { count: 0, revenue: 0, stylist: 0, shop: 0 };
@@ -681,10 +689,15 @@ function computeSummary(data) {
 
 $('sumMonth').addEventListener('change', renderSummary);
 
-async function renderSummary() {
+function renderSummaryFromCache() {
     const m = $('sumMonth').value;
-    let data;
-    try { data = await getMonth(m, true); } catch (e) { $('sumKpis').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+    return S.months[m] ? renderSummary(S.months[m]) : renderSummary();
+}
+
+async function renderSummary(cached) {
+    const m = $('sumMonth').value;
+    let data = cached && cached.jobs ? cached : null;
+    if (!data) try { data = await getMonth(m, true); } catch (e) { $('sumKpis').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
     const r = computeSummary(data);
     $('sumKpis').innerHTML = `
         <div class="kpi main"><div class="k">กำไรสุทธิร้าน · ${thMonth(m)}</div><div class="v ${r.net < 0 ? 'neg' : ''}">${baht(r.net)} ฿</div></div>
@@ -695,13 +708,13 @@ async function renderSummary() {
 
     const sts = Object.values(r.byStylist).sort((a, b) => b.revenue - a.revenue);
     $('sumStylists').innerHTML = sts.length ? `<thead><tr><th>ช่าง</th><th class="num">จำนวนงาน</th><th class="num">ยอดขาย</th><th class="num">ช่างได้</th><th class="num">ร้านได้</th></tr></thead>
-        <tbody>${sts.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.count}</td><td class="num">${baht(s.revenue)}</td><td class="num"><b>${baht(s.stylist)}</b></td><td class="num">${baht(s.shop)}</td></tr>`).join('')}</tbody>
+        <tbody>${sts.map(s => `<tr class="exp-row${OPEN.has('s:' + s.id) ? ' open' : ''}" data-open="s:${esc(s.id)}"><td><span class="caret">▸</span> ${esc(s.name)}</td><td class="num">${s.count}</td><td class="num">${baht(s.revenue)}</td><td class="num"><b>${baht(s.stylist)}</b></td><td class="num">${baht(s.shop)}</td></tr>${OPEN.has('s:' + s.id) ? detailRow(data.jobs.filter(j => j.stylistId === s.id), 5, false) : ''}`).join('')}</tbody>
         <tfoot><tr><td>รวม</td><td class="num">${r.count}</td><td class="num">${baht(r.revenue)}</td><td class="num">${baht(r.stylistPay)}</td><td class="num">${baht(r.shop)}</td></tr></tfoot>`
         : '<tr><td class="empty">ยังไม่มีงานในเดือนนี้</td></tr>';
 
     const days = Object.keys(r.byDay).sort();
     $('sumDays').innerHTML = days.length ? `<thead><tr><th>วันที่</th><th class="num">งาน</th><th class="num">ยอดขาย</th><th class="num hide-sm">ช่างได้</th><th class="num">ร้านได้</th></tr></thead>
-        <tbody>${days.map(d => { const x = r.byDay[d]; return `<tr><td>${thDate(d)}</td><td class="num">${x.count}</td><td class="num">${baht(x.revenue)}</td><td class="num hide-sm">${baht(x.stylist)}</td><td class="num">${baht(x.shop)}</td></tr>`; }).join('')}</tbody>`
+        <tbody>${days.map(d => { const x = r.byDay[d]; return `<tr class="exp-row${OPEN.has('d:' + d) ? ' open' : ''}" data-open="d:${esc(d)}"><td><span class="caret">▸</span> ${thDate(d)}</td><td class="num">${x.count}</td><td class="num">${baht(x.revenue)}</td><td class="num hide-sm">${baht(x.stylist)}</td><td class="num">${baht(x.shop)}</td></tr>${OPEN.has('d:' + d) ? detailRow(data.jobs.filter(j => j.date === d), 5, true) : ''}`; }).join('')}</tbody>`
         : '<tr><td class="empty">-</td></tr>';
 
     const cats = Object.keys(r.byCat);
@@ -713,6 +726,15 @@ async function renderSummary() {
 }
 
 /* ================= แก้ไข / ลบ รายการจากหน้าสรุป ================= */
+const OPEN = new Set();   // แถวสรุปที่กางดูรายการอยู่ เช่น 's:<stylistId>' หรือ 'd:2026-11-05'
+function detailRow(jobs, cols, showStylist) {
+    const rows = jobs.map(j => `<div class="det-item">
+        <div class="det-txt">${showStylist ? `<b>${esc(j.stylistName)}</b> · ` : `${thDate(j.date)} · `}${esc(j.service)}${j.customer ? ` · คุณ${esc(j.customer)}` : ''}
+            <small>ราคา ${baht(j.price)} · ช่างได้ ${baht(j.stylistShare)} (${esc(j.commission)}%)</small></div>
+        <div class="act-cell"><button class="btn ghost sm" data-edit-job="${esc(j.id)}" title="แก้ไข">✏️ แก้</button><button class="btn danger sm" data-del-job="${esc(j.id)}" title="ลบ">✕ ลบ</button></div>
+    </div>`).join('');
+    return `<tr class="det-row"><td colspan="${cols}">${rows || '<span class="hint">ไม่มีรายการ</span>'}</td></tr>`;
+}
 function renderEntryLists(data) {
     const jobs = data.jobs.slice().sort((a, b) => (a.date + a.createdAt).localeCompare(b.date + b.createdAt));
     $('sumJobList').innerHTML = jobs.length ? `<thead><tr><th>วันที่</th><th>ช่าง</th><th>บริการ / ลูกค้า</th><th class="num">ราคา</th><th class="num hide-sm">%</th><th class="num">ช่างได้</th><th></th></tr></thead>
@@ -811,7 +833,13 @@ $('editForm').addEventListener('submit', async e => {
 
 $('tab-summary').addEventListener('click', async e => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b) {
+        const tr = e.target.closest('tr[data-open]');
+        if (!tr) return;
+        const k = tr.dataset.open;
+        OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k);
+        return renderSummaryFromCache();
+    }
     const m = $('sumMonth').value;
     const data = S.months[m] || { jobs: [], expenses: [] };
     if (b.dataset.editJob) return openEditJob(data.jobs.find(j => j.id === b.dataset.editJob));
