@@ -107,6 +107,20 @@ window.HS = (function () {
                 if (b) b.status = 'เสร็จแล้ว';
                 saveDb(db); return j;
             }
+            case 'updateJob': {
+                const j = db.Jobs.find(x => x.id === p.id);
+                const st = db.Stylists.find(s => s.id === p.job.stylistId);
+                if (!j || !st) throw new Error('ไม่พบรายการ');
+                Object.assign(j, p.job, { stylistName: st.name, price: Number(p.job.price),
+                    commission: Number(p.job.commission) }, share(p.job.price, p.job.commission));
+                saveDb(db); return true;
+            }
+            case 'updateExpense': {
+                const x = db.Expenses.find(e => e.id === p.id);
+                if (!x) throw new Error('ไม่พบรายการ');
+                Object.assign(x, p.expense, { amount: Number(p.expense.amount) });
+                saveDb(db); return true;
+            }
             case 'deleteJob':
                 db.Jobs = db.Jobs.filter(j => j.id !== p.id); saveDb(db); return true;
             case 'addExpense': {
