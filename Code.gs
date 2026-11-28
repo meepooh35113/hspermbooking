@@ -1,0 +1,202 @@
+/* =========================================================
+   HS Perm Center - Google Apps Script (ฐานข้อมูลใน Google Sheets)
+   วิธีใช้: ดู README.md
+   ครั้งแรก: เลือกฟังก์ชัน setup แล้วกด "เรียกใช้" 1 ครั้ง
+   ========================================================= */
+
+const SHEETS = {
+  Stylists: ['id', 'name', 'title', 'commission', 'active', 'order'],
+  Bookings: ['id', 'createdAt', 'name', 'phone', 'service', 'stylist', 'date', 'time', 'status'],
+  Jobs:     ['id', 'date', 'stylistId', 'stylistName', 'customer', 'service', 'price', 'commission',
+             'stylistShare', 'shopShare', 'payment', 'note', 'bookingId', 'createdAt'],
+  Expenses: ['id', 'date', 'category', 'item', 'amount', 'note', 'createdAt']
+};
+// คอลัมน์ที่เป็นตัวเลข (ที่เหลือเก็บเป็นข้อความ กันเบอร์โทรหาย 0 นำหน้า / วันที่เพี้ยน)
+const NUMERIC = ['commission', 'order', 'price', 'stylistShare', 'shopShare', 'amount'];
+
+/** เรียกครั้งแรกครั้งเดียว: สร้างชีต + ช่างตั้งต้น 4 คน + PIN เริ่มต้น */
+function setup() {
+  Object.keys(SHEETS).forEach(sheet_);
+  if (rows_('Stylists').length === 0) {
+    [['ช่าง A', 'Senior Stylist', 50], ['ช่าง B', 'Stylist', 40],
+     ['ช่าง C', 'Stylist', 40], ['ช่าง D', 'Stylist', 40]].forEach((s, i) =>
+      append_('Stylists', { id: uid_('S'), name: s[0], title: s[1], commission: s[2], active: true, order: i + 1 }));
+  }
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('ADMIN_PIN')) props.setProperty('ADMIN_PIN', '1234');
+  Logger.log('ตั้งค่าเสร็จแล้ว PIN ปัจจุบัน: ' + props.getProperty('ADMIN_PIN') +
+             '  (เปลี่ยนได้ที่ ตั้งค่าโปรเจกต์ > คุณสมบัติของสคริปต์ > ADMIN_PIN)');
+}
+
+/* ---------------- Web App ---------------- */
+
+function doGet(e) {
+  const action = e && e.parameter && e.parameter.action;
+  if (action === 'stylists') return json_({ data: publicStylists_() });
+  return json_({ data: 'HS Perm Center API พร้อมใช้งาน' });
+}
+
+function doPost(e) {
+  try {
+    const p = JSON.parse(e.postData.contents);
+    return json_({ data: handle_(p.action, p) });
+  } catch (err) {
+    return json_({ error: String(err.message || err) });
+  }
+}
+
+function handle_(action, p) {
+  if (action === 'stylists') return publicStylists_();
+  if (action === 'booking') return withLock_(() => addBooking_(p.booking || {}));
+
+  const pin = PropertiesService.getScriptProperties().getProperty('ADMIN_PIN');
+  if (!pin || String(p.pin) !== pin) throw new Error('PIN ไม่ถูกต้อง');
+
+  switch (action) {
+    case 'login': return true;
+    case 'allStylists': return rows_('Stylists').map(cleanStylist_).sort((a, b) => a.order - b.order);
+    case 'saveStylist': return withLock_(() => saveStylist_(p.stylist));
+    case 'bookings':
+      return rows_('Bookings').filter(b => b.date >= p.from && b.date <= p.to).map(strip_);
+    case 'setBookingStatus':
+      return withLock_(() => updateById_('Bookings', p.id, { status: p.status }));
+    case 'month':
+      return {
+        jobs: rows_('Jobs').filter(j => String(j.date).indexOf(p.month) === 0).map(strip_),
+        expenses: rows_('Expenses').filter(x => String(x.date).indexOf(p.month) === 0).map(strip_)
+      };
+    case 'addJob': return withLock_(() => addJob_(p.job));
+    case 'deleteJob': return withLock_(() => deleteById_('Jobs', p.id));
+    case 'addExpense': return withLock_(() => {
+      const x = p.expense || {};
+      if (!x.date || !(Number(x.amount) > 0)) throw new Error('กรอกวันที่และจำนวนเงินให้ครบ');
+      const row = { id: uid_('E'), date: x.date, category: x.category || '', item: x.item || '',
+                    amount: Number(x.amount), note: x.note || '', createdAt: new Date().toISOString() };
+      append_('Expenses', row);
+      return row;
+    });
+    case 'deleteExpense': return withLock_(() => deleteById_('Expenses', p.id));
+  }
+  throw new Error('ไม่รู้จักคำสั่ง ' + action);
+}
+
+/* ---------------- ธุรกิจหลัก ---------------- */
+
+function publicStylists_() {
+  return rows_('Stylists').map(cleanStylist_).filter(s => s.active)
+    .sort((a, b) => a.order - b.order)
+    .map(s => ({ id: s.id, name: s.name, title: s.title }));
+}
+
+function cleanStylist_(s) {
+  return { id: s.id, name: s.name, title: s.title, commission: Number(s.commission) || 0,
+           active: s.active === true || String(s.active).toUpperCase() === 'TRUE',
+           order: Number(s.order) || 0 };
+}
+
+function saveStylist_(s) {
+  if (!s || !String(s.name || '').trim()) throw new Error('กรุณาใส่ชื่อช่าง');
+  const data = { name: String(s.name).trim(), title: s.title || '', commission: Number(s.commission) || 0 };
+  if (s.active !== undefined) data.active = !!s.active;
+  if (s.id && findRow_('Stylists', s.id)) return updateById_('Stylists', s.id, data);
+  const order = rows_('Stylists').reduce((m, x) => Math.max(m, Number(x.order) || 0), 0) + 1;
+  append_('Stylists', Object.assign({ id: uid_('S'), active: true, order: order }, data));
+  return true;
+}
+
+function addBooking_(b) {
+  const clip = (v, n) => String(v || '').slice(0, n);
+  if (!b.name || !b.phone || !b.date) throw new Error('ข้อมูลการจองไม่ครบ');
+  const row = { id: uid_('B'), createdAt: new Date().toISOString(), name: clip(b.name, 60),
+                phone: clip(b.phone, 20), service: clip(b.service, 80), stylist: clip(b.stylist, 80),
+                date: clip(b.date, 10), time: clip(b.time, 30), status: 'รอยืนยัน' };
+  append_('Bookings', row);
+  return row.id;
+}
+
+function addJob_(j) {
+  if (!j || !j.date || !j.stylistId || !(Number(j.price) >= 0)) throw new Error('กรอกข้อมูลงานให้ครบ');
+  const st = rows_('Stylists').find(s => s.id === j.stylistId);
+  if (!st) throw new Error('ไม่พบช่าง');
+  const price = Number(j.price);
+  const commission = (j.commission !== undefined && j.commission !== '') ? Number(j.commission) : Number(st.commission) || 0;
+  const stylistShare = Math.round(price * commission / 100);
+  const row = { id: uid_('J'), date: j.date, stylistId: st.id, stylistName: st.name,
+                customer: j.customer || '', service: j.service || '', price: price, commission: commission,
+                stylistShare: stylistShare, shopShare: price - stylistShare, payment: j.payment || '',
+                note: j.note || '', bookingId: j.bookingId || '', createdAt: new Date().toISOString() };
+  append_('Jobs', row);
+  if (j.bookingId) updateById_('Bookings', j.bookingId, { status: 'เสร็จแล้ว' });
+  return row;
+}
+
+/* ---------------- ตัวช่วยจัดการชีต ---------------- */
+
+function sheet_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    const head = SHEETS[name];
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#F3E9D2');
+    sh.setFrozenRows(1);
+    head.forEach((h, i) => {
+      if (NUMERIC.indexOf(h) < 0 && h !== 'active') sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
+    });
+  }
+  return sh;
+}
+
+function rows_(name) {
+  const sh = sheet_(name);
+  const values = sh.getDataRange().getValues();
+  const head = values.shift() || [];
+  const tz = Session.getScriptTimeZone();
+  return values.map((r, i) => {
+    const o = { _row: i + 2 };
+    head.forEach((h, j) => {
+      let v = r[j];
+      if (v instanceof Date) v = Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+      if (NUMERIC.indexOf(h) >= 0) v = Number(v) || 0;
+      o[h] = v;
+    });
+    return o;
+  }).filter(o => o.id !== '');
+}
+
+function strip_(o) { const c = Object.assign({}, o); delete c._row; return c; }
+
+function append_(name, obj) {
+  sheet_(name).appendRow(SHEETS[name].map(h => (obj[h] === undefined ? '' : obj[h])));
+}
+
+function findRow_(name, id) { return rows_(name).find(r => r.id === id); }
+
+function updateById_(name, id, patch) {
+  const r = findRow_(name, id);
+  if (!r) throw new Error('ไม่พบรายการ');
+  const head = SHEETS[name];
+  const merged = Object.assign({}, r, patch);
+  sheet_(name).getRange(r._row, 1, 1, head.length).setValues([head.map(h => (merged[h] === undefined ? '' : merged[h]))]);
+  return true;
+}
+
+function deleteById_(name, id) {
+  const r = findRow_(name, id);
+  if (r) sheet_(name).deleteRow(r._row);
+  return true;
+}
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function uid_(prefix) {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}

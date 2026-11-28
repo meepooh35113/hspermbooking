@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>หลังร้าน - HS Perm Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script src="api.js"></script>
+    <style>
+        :root {
+            --gold-primary: #C5A059;
+            --gold-hover: #A68340;
+            --gold-soft: #F7F0E1;
+            --line: rgba(197, 160, 89, 0.3);
+            --white-bg: #FFFFFF;
+            --text-dark: #2C2C2C;
+            --text-light: #666666;
+            --ok: #2E7D32;
+            --warn: #B26A00;
+            --bad: #C62828;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        [hidden] { display: none !important; }
+        body {
+            font-family: 'Sarabun', sans-serif; font-weight: 300; color: var(--text-dark);
+            background: #FBF8F2; min-height: 100vh;
+        }
+        h1 {
+            font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 1px;
+            background: linear-gradient(180deg, #E4C583 0%, #C5A059 45%, #8F6F32 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            color: var(--gold-primary);
+        }
+        h2 { font-weight: 500; font-size: 1.2rem; color: var(--gold-hover); margin-bottom: 14px; }
+        .logo {
+            width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);
+            background: #fff; flex-shrink: 0;
+        }
+
+        /* ----- Login ----- */
+        .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-card { max-width: 380px; width: 100%; text-align: center; }
+        .login-card .logo { width: 90px; height: 90px; margin: 0 auto 14px; display: block; }
+        .login-card h1 { font-size: 2rem; }
+        .subtitle { color: var(--text-light); margin-bottom: 24px; }
+        .demo-note { margin-top: 16px; font-size: .88rem; color: var(--warn); background: #FFF6E5; padding: 8px 10px; border-radius: 6px; }
+        .err { color: var(--bad); margin-top: 10px; min-height: 1.2em; font-size: .95rem; }
+
+        /* ----- Layout ----- */
+        .topbar {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff;
+            border-bottom: 1px solid var(--line);
+        }
+        .topbar h1 { font-size: 1.35rem; flex: 1; min-width: 0; }
+        .topbar small { display: block; color: var(--text-light); font-family: 'Sarabun'; font-size: .8rem; -webkit-text-fill-color: var(--text-light); letter-spacing: 0; font-weight: 400; }
+        .tabs {
+            display: flex; gap: 4px; padding: 8px 12px 0; background: #fff; border-bottom: 1px solid var(--line);
+            overflow-x: auto; position: sticky; top: 0; z-index: 10; scrollbar-width: none;
+        }
+        .tabs button {
+            flex-shrink: 0; border: none; background: none; padding: 10px 14px; font-family: inherit; font-size: 1rem;
+            color: var(--text-light); cursor: pointer; border-bottom: 3px solid transparent; font-weight: 400;
+        }
+        .tabs button.active { color: var(--gold-hover); border-bottom-color: var(--gold-primary); font-weight: 500; }
+        main { max-width: 960px; margin: 0 auto; padding: 18px 16px 60px; }
+        section[hidden] { display: none; }
+        .card {
+            background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.05); margin-bottom: 18px;
+        }
+
+        /* ----- Forms ----- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 18px; }
+        .form-group { text-align: left; }
+        label { display: block; font-weight: 500; margin-bottom: 4px; font-size: .92rem; }
+        input, select, textarea {
+            width: 100%; padding: 9px 4px; border: none; border-bottom: 1.5px solid #D1D1D1; border-radius: 0;
+            font-family: inherit; font-size: 1.02rem; color: var(--text-dark); background: transparent;
+        }
+        input:focus, select:focus { outline: none; border-bottom-color: var(--gold-primary); }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 11px 18px; background: var(--gold-primary); color: #fff; border: none; border-radius: 6px;
+            font-family: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; transition: background .2s;
+        }
+        .btn:hover { background: var(--gold-hover); }
+        .btn.block { width: 100%; margin-top: 18px; padding: 14px; }
+        .btn.ghost { background: #fff; color: var(--gold-hover); border: 1px solid var(--gold-primary); }
+        .btn.ghost:hover { background: var(--gold-soft); }
+        .btn.sm { padding: 6px 10px; font-size: .88rem; }
+        .btn.danger { background: #fff; color: var(--bad); border: 1px solid #E8B4B4; }
+        .btn.danger:hover { background: #FDECEC; }
+        .btn:disabled { opacity: .55; cursor: wait; }
+        .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .row.between { justify-content: space-between; }
+        .hint { color: var(--text-light); font-size: .88rem; margin-top: 8px; }
+        .preview { margin-top: 12px; padding: 10px 12px; background: var(--gold-soft); border-radius: 8px; font-size: .95rem; }
+
+        /* ----- Lists / tables ----- */
+        table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+        th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #EEE6D6; vertical-align: top; }
+        th { font-weight: 500; color: var(--text-light); font-size: .85rem; background: #FCFAF5; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        tfoot td { font-weight: 600; border-top: 2px solid var(--gold-primary); }
+        .table-wrap { overflow-x: auto; }
+        .empty { color: var(--text-light); text-align: center; padding: 24px 0; }
+        .chip { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: .8rem; font-weight: 500; white-space: nowrap; }
+        .chip.wait { background: #FFF3E0; color: var(--warn); }
+        .chip.ok { background: #E8F5E9; color: var(--ok); }
+        .chip.done { background: #ECEFF1; color: #455A64; }
+        .chip.cancel { background: #FDECEC; color: var(--bad); }
+        .booking { border: 1px solid #EEE6D6; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+        .booking .time { font-weight: 600; color: var(--gold-hover); }
+        .booking .who { font-weight: 500; font-size: 1.05rem; }
+        .booking .meta { color: var(--text-light); font-size: .92rem; margin: 2px 0 10px; }
+        .booking a { color: #1E88E5; text-decoration: none; }
+        .day-head { margin: 18px 0 8px; font-weight: 500; color: var(--text-light); }
+        .day-head:first-child { margin-top: 0; }
+
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+        .kpi .k { color: var(--text-light); font-size: .85rem; }
+        .kpi .v { font-size: 1.45rem; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+        .kpi.main { background: linear-gradient(135deg, #C5A059, #A68340); border: none; color: #fff; }
+        .kpi.main .k { color: rgba(255,255,255,.85); }
+        .neg { color: var(--bad); }
+
+        .stylist-row { display: grid; grid-template-columns: 1.3fr 1.2fr 90px auto; gap: 10px; align-items: end;
+            padding: 12px 0; border-bottom: 1px solid #EEE6D6; }
+        .stylist-row:last-child { border-bottom: none; }
+        @media (max-width: 600px) {
+            .stylist-row { grid-template-columns: 1fr 1fr; }
+            .stylist-row .actions { grid-column: 1 / -1; }
+            .hide-sm { display: none; }
+        }
+
+        #toast {
+            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+            background: #2C2C2C; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: .95rem;
+            transition: all .25s; pointer-events: none; z-index: 100; max-width: calc(100% - 32px);
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        #toast.error { background: var(--bad); }
+
+        @media print {
+            .tabs, .topbar button, .no-print, #tab-summary .row .btn { display: none !important; }
+            body { background: #fff; }
+            .card, .kpi { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================= เข้าสู่ระบบ ================= -->
+<div id="login" class="login-wrap">
+    <div class="card login-card">
+        <img src="IMG_7441.jpg" class="logo" alt="logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
+        <h1>HS Perm Center</h1>
+        <p class="subtitle">ระบบหลังร้าน · สำหรับพนักงาน</p>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="pin">รหัส PIN</label>
+                <input type="password" id="pin" autocomplete="current-password" autocapitalize="off" required>
+            </div>
+            <button class="btn block" type="submit">เข้าสู่ระบบ</button>
+            <p class="err" id="loginErr"></p>
+        </form>
+        <p class="demo-note" id="demoNote" hidden>โหมดทดลอง: ข้อมูลเก็บในเครื่องนี้เท่านั้น · PIN คือ 1234</p>
+    </div>
+</div>
+
+<!-- ================= แอปหลังร้าน ================= -->
+<div id="app" hidden>
+    <header class="topbar">
+        <img src="IMG_7441.jpg" class="logo" alt="logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
+        <h1>HS Perm Center <small id="modeLabel">ระบบหลังร้าน</small></h1>
+        <button class="btn ghost sm" id="logoutBtn">ออกจากระบบ</button>
+    </header>
+    <nav class="tabs" id="tabs">
+        <button data-tab="bookings" class="active">📅 คิวจอง</button>
+        <button data-tab="jobs">✂️ บันทึกงาน</button>
+        <button data-tab="summary">💰 สรุปรายเดือน</button>
+        <button data-tab="expenses">🧾 รายจ่ายร้าน</button>
+        <button data-tab="stylists">👤 จัดการช่าง</button>
+    </nav>
+
+    <main>
+        <!-- ---------- คิวจอง ---------- -->
+        <section id="tab-bookings">
+            <div class="card">
+                <div class="row between">
+                    <h2 style="margin:0">คิวจองจากลูกค้า</h2>
+                    <div class="row">
+                        <input type="date" id="bkFrom" style="width:auto">
+                        <span>ถึง</span>
+                        <input type="date" id="bkTo" style="width:auto">
+                        <button class="btn ghost sm" id="bkReload">โหลดใหม่</button>
+                    </div>
+                </div>
+                <p class="hint">การจองจะเข้ามาเป็น "รอยืนยัน" ตอนลูกค้ากดยืนยันในหน้าจอง ให้เช็คกับแชท LINE OA อีกครั้งก่อนกดยืนยัน</p>
+                <div id="bkList" style="margin-top:16px"></div>
+            </div>
+        </section>
+
+        <!-- ---------- บันทึกงาน ---------- -->
+        <section id="tab-jobs" hidden>
+            <div class="card">
+                <h2>บันทึกงานที่ทำเสร็จแล้ว</h2>
+                <form id="jobForm">
+                    <input type="hidden" id="jobBookingId">
+                    <div class="grid">
+                        <div class="form-group"><label for="jobDate">วันที่</label><input type="date" id="jobDate" required></div>
+                        <div class="form-group"><label for="jobStylist">ช่าง</label><select id="jobStylist" required></select></div>
+                        <div class="form-group"><label for="jobService">บริการ</label><select id="jobService" required></select></div>
+                        <div class="form-group" id="jobServiceOtherWrap" hidden><label for="jobServiceOther">ระบุบริการ</label><input id="jobServiceOther"></div>
+                        <div class="form-group"><label for="jobPrice">ราคา (บาท)</label><input type="number" id="jobPrice" min="0" step="1" inputmode="numeric" required></div>
+                        <div class="form-group"><label for="jobCommission">ส่วนแบ่งช่าง (%)</label><input type="number" id="jobCommission" min="0" max="100" step="1" inputmode="numeric"></div>
+                        <div class="form-group"><label for="jobCustomer">ชื่อลูกค้า</label><input id="jobCustomer" placeholder="ไม่บังคับ"></div>
+                        <div class="form-group"><label for="jobPayment">ชำระโดย</label>
+                            <select id="jobPayment"><option>เงินสด</option><option>โอน/พร้อมเพย์</option><option>บัตร</option></select></div>
+                        <div class="form-group"><label for="jobNote">หมายเหตุ</label><input id="jobNote" placeholder="ไม่บังคับ"></div>
+                    </div>
+                    <div class="preview" id="jobPreview">ใส่ราคาเพื่อดูส่วนแบ่ง</div>
+                    <button class="btn block" type="submit" id="jobSubmit">บันทึกงาน</button>
+                </form>
+            </div>
+            <div class="card">
+                <div class="row between"><h2 style="margin:0">งานวันที่ <span id="jobDayLabel"></span></h2>
+                    <input type="date" id="jobListDate" style="width:auto"></div>
+                <div class="table-wrap" style="margin-top:12px"><table id="jobTable"></table></div>
+            </div>
+        </section>
+
+        <!-- ---------- สรุปรายเดือน ---------- -->
+        <section id="tab-summary" hidden>
+            <div class="row between" style="margin-bottom:16px">
+                <div class="row"><label for="sumMonth" style="margin:0">เดือน</label><input type="month" id="sumMonth" style="width:auto"></div>
+                <div class="row">
+                    <button class="btn ghost sm" id="csvBtn">⬇ ดาวน์โหลด Excel (CSV)</button>
+                    <button class="btn ghost sm" onclick="window.print()">🖨 พิมพ์</button>
+                </div>
+            </div>
+            <div class="kpis" id="sumKpis"></div>
+            <div class="card"><h2>สรุปตามช่าง</h2><div class="table-wrap"><table id="sumStylists"></table></div></div>
+            <div class="card"><h2>สรุปรายวัน</h2><div class="table-wrap"><table id="sumDays"></table></div></div>
+            <div class="card"><h2>รายจ่ายตามหมวด</h2><div class="table-wrap"><table id="sumExpenses"></table></div></div>
+        </section>
+
+        <!-- ---------- รายจ่าย ---------- -->
+        <section id="tab-expenses" hidden>
+            <div class="card">
+                <h2>บันทึกรายจ่ายร้าน</h2>
+                <form id="expForm">
+                    <div class="grid">
+                        <div class="form-group"><label for="expDate">วันที่</label><input type="date" id="expDate" required></div>
+                        <div class="form-group"><label for="expCategory">หมวด</label>
+                            <select id="expCategory">
+                                <option>น้ำยา/อุปกรณ์</option><option>ค่าเช่าที่</option><option>ค่าน้ำ/ค่าไฟ</option>
+                                <option>เงินเดือน/ค่าแรง</option><option>การตลาด</option><option>อื่นๆ</option>
+                            </select></div>
+                        <div class="form-group"><label for="expItem">รายการ</label><input id="expItem" placeholder="เช่น น้ำยาดัด 2 ขวด"></div>
+                        <div class="form-group"><label for="expAmount">จำนวนเงิน (บาท)</label><input type="number" id="expAmount" min="1" step="1" inputmode="numeric" required></div>
+                    </div>
+                    <button class="btn block" type="submit">บันทึกรายจ่าย</button>
+                </form>
+            </div>
+            <div class="card">
+                <div class="row between"><h2 style="margin:0">รายจ่ายเดือน</h2><input type="month" id="expMonth" style="width:auto"></div>
+                <div class="table-wrap" style="margin-top:12px"><table id="expTable"></table></div>
+            </div>
+        </section>
+
+        <!-- ---------- จัดการช่าง ---------- -->
+        <section id="tab-stylists" hidden>
+            <div class="card">
+                <h2>ช่างที่ทำงานอยู่</h2>
+                <p class="hint" style="margin:-6px 0 8px">รายชื่อนี้จะแสดงในหน้าจองคิวของลูกค้าทันที · "ลบออก" แล้วประวัติงานเก่ายังอยู่ครบ</p>
+                <div id="stActive"></div>
+            </div>
+            <div class="card">
+                <h2>เพิ่มช่างใหม่</h2>
+                <form id="stForm">
+                    <div class="grid">
+                        <div class="form-group"><label for="stName">ชื่อช่าง</label><input id="stName" required placeholder="เช่น ช่างแอน"></div>
+                        <div class="form-group"><label for="stTitle">ตำแหน่ง</label><input id="stTitle" placeholder="เช่น Senior Stylist"></div>
+                        <div class="form-group"><label for="stCommission">ส่วนแบ่งช่าง (%)</label><input type="number" id="stCommission" min="0" max="100" value="40" required></div>
+                    </div>
+                    <button class="btn block" type="submit">+ เพิ่มช่าง</button>
+                </form>
+            </div>
+            <div class="card" id="stInactiveCard" hidden>
+                <h2>ช่างที่ลบออกแล้ว</h2>
+                <div id="stInactive"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var LOGO_FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/>' +
+    '<text x="50" y="58" font-family="Georgia,serif" font-size="26" fill="#C5A059" text-anchor="middle">HS</text></svg>');
+
+/* ================= ตัวช่วย ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const baht = n => (Number(n) || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 });
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_DAYS = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+const thDate = s => { const d = new Date(s + 'T00:00:00'); return `${TH_DAYS[d.getDay()]} ${d.getDate()} ${TH_MONTHS[d.getMonth()].slice(0, 3)}. ${d.getFullYear() + 543}`; };
+const thMonth = m => { const [y, mo] = m.split('-'); return `${TH_MONTHS[Number(mo) - 1]} ${Number(y) + 543}`; };
+
+function toast(msg, isError) {
+    const t = $('toast');
+    t.textContent = msg; t.className = 'show' + (isError ? ' error' : '');
+    clearTimeout(t._h); t._h = setTimeout(() => t.className = '', 2600);
+}
+
+const S = { pin: null, stylists: [], months: {} };
+
+async function api(action, payload) {
+    return HS.call(action, Object.assign({ pin: S.pin }, payload || {}));
+}
+
+async function busy(btn, fn) {
+    if (btn) btn.disabled = true;
+    try { return await fn(); }
+    catch (e) { toast(e.message || 'เกิดข้อผิดพลาด', true); }
+    finally { if (btn) btn.disabled = false; }
+}
+
+/* ================= เข้าสู่ระบบ ================= */
+if (HS.isDemo) $('demoNote').hidden = false;
+
+$('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pin = $('pin').value.trim();
+    const btn = e.submitter;
+    btn.disabled = true; $('loginErr').textContent = '';
+    try {
+        await HS.call('login', { pin });
+        S.pin = pin;
+        try { sessionStorage.setItem('hs_pin', pin); } catch (_) {}
+        await startApp();
+    } catch (err) {
+        $('loginErr').textContent = err.message || 'เข้าสู่ระบบไม่สำเร็จ';
+    } finally { btn.disabled = false; }
+});
+
+$('logoutBtn').addEventListener('click', () => {
+    try { sessionStorage.removeItem('hs_pin'); } catch (_) {}
+    location.reload();
+});
+
+(async function autoLogin() {
+    let pin = null;
+    try { pin = sessionStorage.getItem('hs_pin'); } catch (_) {}
+    if (!pin) return;
+    try { await HS.call('login', { pin }); S.pin = pin; await startApp(); } catch (_) {}
+})();
+
+async function startApp() {
+    $('login').hidden = true; $('app').hidden = false;
+    $('modeLabel').textContent = HS.isDemo ? 'ระบบหลังร้าน · โหมดทดลอง' : 'ระบบหลังร้าน';
+    const t = today(), m = t.slice(0, 7);
+    $('bkFrom').value = t; $('bkTo').value = addDays(t, 14);
+    $('jobDate').value = t; $('jobListDate').value = t;
+    $('expDate').value = t; $('expMonth').value = m; $('sumMonth').value = m;
+    fillServices();
+    await loadStylists();
+    loadBookings();
+}
+
+/* ================= แท็บ ================= */
+$('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]');
+    if (b) showTab(b.dataset.tab);
+});
+function showTab(name) {
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + name);
+    if (name === 'bookings') loadBookings();
+    if (name === 'jobs') renderJobs();
+    if (name === 'summary') renderSummary();
+    if (name === 'expenses') renderExpenses();
+    if (name === 'stylists') renderStylists();
+}
+
+/* ================= ข้อมูลรายเดือน (cache) ================= */
+async function getMonth(m, force) {
+    if (!S.months[m] || force) S.months[m] = await api('month', { month: m });
+    return S.months[m];
+}
+
+/* ================= ช่าง ================= */
+async function loadStylists() {
+    S.stylists = await api('allStylists');
+    const sel = $('jobStylist'), keep = sel.value;
+    sel.innerHTML = '<option value="" disabled selected>-- เลือกช่าง --</option>' +
+        S.stylists.filter(s => s.active).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    if (keep && S.stylists.some(s => s.id === keep && s.active)) sel.value = keep;
+}
+
+function stylistRow(s) {
+    return `<div class="stylist-row" data-id="${esc(s.id)}">
+        <div class="form-group"><label>ชื่อ</label><input class="st-name" value="${esc(s.name)}"></div>
+        <div class="form-group"><label>ตำแหน่ง</label><input class="st-title" value="${esc(s.title)}"></div>
+        <div class="form-group"><label>ส่วนแบ่ง %</label><input class="st-com" type="number" min="0" max="100" value="${esc(s.commission)}"></div>
+        <div class="actions row">
+            ${s.active
+                ? `<button class="btn sm" data-act="save">บันทึก</button><button class="btn danger sm" data-act="remove">ลบออก</button>`
+                : `<button class="btn ghost sm" data-act="restore">นำกลับมา</button>`}
+        </div></div>`;
+}
+
+function renderStylists() {
+    const act = S.stylists.filter(s => s.active), ina = S.stylists.filter(s => !s.active);
+    $('stActive').innerHTML = act.length ? act.map(stylistRow).join('') : '<p class="empty">ยังไม่มีช่าง</p>';
+    $('stInactive').innerHTML = ina.map(stylistRow).join('');
+    $('stInactiveCard').hidden = !ina.length;
+}
+
+document.querySelector('#tab-stylists').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const row = btn.closest('.stylist-row'), id = row.dataset.id;
+    const s = S.stylists.find(x => x.id === id);
+    let patch;
+    if (btn.dataset.act === 'save') patch = {
+        name: row.querySelector('.st-name').value.trim(), title: row.querySelector('.st-title').value.trim(),
+        commission: Number(row.querySelector('.st-com').value) };
+    if (btn.dataset.act === 'remove') {
+        if (!confirm(`ลบ "${s.name}" ออกจากหน้าจอง?\n(ประวัติงานเก่ายังอยู่ นำกลับมาได้ภายหลัง)`)) return;
+        patch = { active: false };
+    }
+    if (btn.dataset.act === 'restore') patch = { active: true };
+    await busy(btn, async () => {
+        await api('saveStylist', { stylist: Object.assign({}, s, patch) });
+        await loadStylists(); renderStylists();
+        toast('บันทึกแล้ว');
+    });
+});
+
+$('stForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    await busy(e.submitter, async () => {
+        await api('saveStylist', { stylist: { name: $('stName').value.trim(), title: $('stTitle').value.trim(), commission: Number($('stCommission').value) } });
+        e.target.reset(); $('stCommission').value = 40;
+        await loadStylists(); renderStylists();
+        toast('เพิ่มช่างแล้ว');
+    });
+});
+
+/* ================= คิวจอง ================= */
+const STATUS_CLASS = { 'รอยืนยัน': 'wait', 'ยืนยันแล้ว': 'ok', 'เสร็จแล้ว': 'done', 'ยกเลิก': 'cancel' };
+let BOOKINGS = [];
+
+async function loadBookings() {
+    const box = $('bkList');
+    box.innerHTML = '<p class="empty">กำลังโหลด...</p>';
+    try {
+        BOOKINGS = await api('bookings', { from: $('bkFrom').value, to: $('bkTo').value });
+    } catch (e) { box.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+    BOOKINGS.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    if (!BOOKINGS.length) { box.innerHTML = '<p class="empty">ยังไม่มีคิวจองในช่วงนี้</p>'; return; }
+    let html = '', last = '';
+    BOOKINGS.forEach(b => {
+        if (b.date !== last) { html += `<div class="day-head">${thDate(b.date)}</div>`; last = b.date; }
+        const st = b.status || 'รอยืนยัน';
+        const open = st === 'รอยืนยัน' || st === 'ยืนยันแล้ว';
+        html += `<div class="booking" data-id="${esc(b.id)}">
+            <div class="row between"><span class="time">${esc(b.time)}</span><span class="chip ${STATUS_CLASS[st] || 'wait'}">${esc(st)}</span></div>
+            <div class="who">คุณ${esc(b.name)} · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>
+            <div class="meta">${esc(b.service)} · ${esc(b.stylist)}</div>
+            ${open ? `<div class="row">
+                ${st === 'รอยืนยัน' ? '<button class="btn ghost sm" data-act="confirm">✓ ยืนยันคิว</button>' : ''}
+                <button class="btn sm" data-act="done">✂️ ทำเสร็จ → บันทึกงาน</button>
+                <button class="btn danger sm" data-act="cancel">ยกเลิก</button></div>` : ''}
+        </div>`;
+    });
+    box.innerHTML = html;
+}
+$('bkReload').addEventListener('click', loadBookings);
+$('bkFrom').addEventListener('change', loadBookings);
+$('bkTo').addEventListener('change', loadBookings);
+
+$('bkList').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const b = BOOKINGS.find(x => x.id === btn.closest('.booking').dataset.id);
+    if (btn.dataset.act === 'done') return prefillJobFromBooking(b);
+    const status = btn.dataset.act === 'confirm' ? 'ยืนยันแล้ว' : 'ยกเลิก';
+    if (status === 'ยกเลิก' && !confirm(`ยกเลิกคิวของคุณ${b.name}?`)) return;
+    await busy(btn, async () => { await api('setBookingStatus', { id: b.id, status }); await loadBookings(); toast('อัปเดตแล้ว'); });
+});
+
+function prefillJobFromBooking(b) {
+    showTab('jobs');
+    $('jobForm').reset();
+    $('jobBookingId').value = b.id;
+    $('jobDate').value = b.date;
+    $('jobCustomer').value = b.name;
+    const svc = HS.SERVICES.includes(b.service) ? b.service : '__other';
+    $('jobService').value = svc;
+    if (svc === '__other') $('jobServiceOther').value = b.service || '';
+    toggleOtherService();
+    const st = S.stylists.find(s => s.active && b.stylist && b.stylist.indexOf(s.name) === 0);
+    $('jobStylist').value = st ? st.id : '';
+    applyStylistCommission();
+    $('jobPrice').focus();
+    toast('กรอกราคาแล้วกดบันทึกงาน');
+}
+
+/* ================= บันทึกงาน ================= */
+function fillServices() {
+    $('jobService').innerHTML = '<option value="" disabled selected>-- เลือกบริการ --</option>' +
+        HS.SERVICES.map(s => `<option>${esc(s)}</option>`).join('') + '<option value="__other">อื่นๆ (ระบุเอง)</option>';
+}
+function toggleOtherService() { $('jobServiceOtherWrap').hidden = $('jobService').value !== '__other'; }
+function applyStylistCommission() {
+    const s = S.stylists.find(x => x.id === $('jobStylist').value);
+    $('jobCommission').value = s ? s.commission : '';
+    updatePreview();
+}
+function updatePreview() {
+    const price = Number($('jobPrice').value), com = Number($('jobCommission').value);
+    if (!$('jobPrice').value) { $('jobPreview').textContent = 'ใส่ราคาเพื่อดูส่วนแบ่ง'; return; }
+    const r = HS.share(price, com);
+    $('jobPreview').innerHTML = `ช่างได้ <b>${baht(r.stylistShare)}</b> บาท (${com || 0}%) · ร้านได้ <b>${baht(r.shopShare)}</b> บาท`;
+}
+$('jobService').addEventListener('change', toggleOtherService);
+$('jobStylist').addEventListener('change', applyStylistCommission);
+$('jobPrice').addEventListener('input', updatePreview);
+$('jobCommission').addEventListener('input', updatePreview);
+
+$('jobForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const service = $('jobService').value === '__other' ? $('jobServiceOther').value.trim() : $('jobService').value;
+    const job = {
+        date: $('jobDate').value, stylistId: $('jobStylist').value, service,
+        price: Number($('jobPrice').value), commission: $('jobCommission').value,
+        customer: $('jobCustomer').value.trim(), payment: $('jobPayment').value,
+        note: $('jobNote').value.trim(), bookingId: $('jobBookingId').value
+    };
+    await busy($('jobSubmit'), async () => {
+        const saved = await api('addJob', { job });
+        const m = job.date.slice(0, 7);
+        if (S.months[m]) S.months[m].jobs.push(saved);
+        const keepDate = job.date, keepStylist = job.stylistId;
+        e.target.reset();
+        $('jobBookingId').value = '';
+        $('jobDate').value = keepDate; $('jobStylist').value = keepStylist;
+        applyStylistCommission(); toggleOtherService();
+        $('jobListDate').value = keepDate;
+        renderJobs();
+        toast(`บันทึกแล้ว · ${saved.stylistName} ได้ ${baht(saved.stylistShare)} บาท`);
+    });
+});
+
+$('jobListDate').addEventListener('change', renderJobs);
+
+async function renderJobs() {
+    const d = $('jobListDate').value || today();
+    $('jobDayLabel').textContent = thDate(d);
+    const tbl = $('jobTable');
+    let data;
+    try { data = await getMonth(d.slice(0, 7)); } catch (e) { tbl.innerHTML = `<tr><td class="empty">${esc(e.message)}</td></tr>`; return; }
+    const jobs = data.jobs.filter(j => j.date === d).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    if (!jobs.length) { tbl.innerHTML = '<tr><td class="empty">ยังไม่มีงานในวันนี้</td></tr>'; return; }
+    const sum = k => jobs.reduce((t, j) => t + (Number(j[k]) || 0), 0);
+    tbl.innerHTML = `<thead><tr><th>ช่าง</th><th>บริการ / ลูกค้า</th><th class="num">ราคา</th><th class="num">ช่างได้</th><th class="num hide-sm">ร้านได้</th><th></th></tr></thead>
+    <tbody>${jobs.map(j => `<tr>
+        <td>${esc(j.stylistName)}</td>
+        <td>${esc(j.service)}${j.customer ? `<br><small>คุณ${esc(j.customer)} · ${esc(j.payment)}</small>` : `<br><small>${esc(j.payment)}</small>`}</td>
+        <td class="num">${baht(j.price)}</td><td class="num">${baht(j.stylistShare)}</td><td class="num hide-sm">${baht(j.shopShare)}</td>
+        <td><button class="btn danger sm" data-del="${esc(j.id)}" title="ลบ">✕</button></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="2">รวม ${jobs.length} งาน</td><td class="num">${baht(sum('price'))}</td><td class="num">${baht(sum('stylistShare'))}</td><td class="num hide-sm">${baht(sum('shopShare'))}</td><td></td></tr></tfoot>`;
+}
+
+$('jobTable').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-del]');
+    if (!btn || !confirm('ลบรายการนี้?')) return;
+    await busy(btn, async () => {
+        await api('deleteJob', { id: btn.dataset.del });
+        const m = $('jobListDate').value.slice(0, 7);
+        S.months[m].jobs = S.months[m].jobs.filter(j => j.id !== btn.dataset.del);
+        renderJobs(); toast('ลบแล้ว');
+    });
+});
+
+/* ================= รายจ่าย ================= */
+$('expForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const expense = { date: $('expDate').value, category: $('expCategory').value, item: $('expItem').value.trim(), amount: Number($('expAmount').value) };
+    await busy(e.submitter, async () => {
+        const saved = await api('addExpense', { expense });
+        const m = expense.date.slice(0, 7);
+        if (S.months[m]) S.months[m].expenses.push(saved);
+        $('expItem').value = ''; $('expAmount').value = '';
+        $('expMonth').value = m; renderExpenses();
+        toast('บันทึกรายจ่ายแล้ว');
+    });
+});
+$('expMonth').addEventListener('change', renderExpenses);
+
+async function renderExpenses() {
+    const m = $('expMonth').value, tbl = $('expTable');
+    let data;
+    try { data = await getMonth(m); } catch (e) { tbl.innerHTML = `<tr><td class="empty">${esc(e.message)}</td></tr>`; return; }
+    const xs = data.expenses.slice().sort((a, b) => a.date.localeCompare(b.date));
+    if (!xs.length) { tbl.innerHTML = `<tr><td class="empty">ยังไม่มีรายจ่ายเดือน${thMonth(m)}</td></tr>`; return; }
+    tbl.innerHTML = `<thead><tr><th>วันที่</th><th>หมวด</th><th>รายการ</th><th class="num">จำนวนเงิน</th><th></th></tr></thead>
+    <tbody>${xs.map(x => `<tr><td>${thDate(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.item)}</td><td class="num">${baht(x.amount)}</td>
+        <td><button class="btn danger sm" data-del="${esc(x.id)}">✕</button></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="3">รวม</td><td class="num">${baht(xs.reduce((t, x) => t + Number(x.amount), 0))}</td><td></td></tr></tfoot>`;
+}
+$('expTable').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-del]');
+    if (!btn || !confirm('ลบรายจ่ายนี้?')) return;
+    await busy(btn, async () => {
+        await api('deleteExpense', { id: btn.dataset.del });
+        const m = $('expMonth').value;
+        S.months[m].expenses = S.months[m].expenses.filter(x => x.id !== btn.dataset.del);
+        renderExpenses(); toast('ลบแล้ว');
+    });
+});
+
+/* ================= สรุปรายเดือน ================= */
+function computeSummary(data) {
+    const byStylist = {}, byDay = {}, byCat = {};
+    let revenue = 0, stylistPay = 0, shop = 0, expense = 0;
+    data.jobs.forEach(j => {
+        const k = j.stylistId;
+        byStylist[k] = byStylist[k] || { name: j.stylistName, count: 0, revenue: 0, stylist: 0, shop: 0 };
+        const s = byStylist[k];
+        s.count++; s.revenue += Number(j.price); s.stylist += Number(j.stylistShare); s.shop += Number(j.shopShare);
+        byDay[j.date] = byDay[j.date] || { count: 0, revenue: 0, stylist: 0, shop: 0 };
+        const d = byDay[j.date];
+        d.count++; d.revenue += Number(j.price); d.stylist += Number(j.stylistShare); d.shop += Number(j.shopShare);
+        revenue += Number(j.price); stylistPay += Number(j.stylistShare); shop += Number(j.shopShare);
+    });
+    data.expenses.forEach(x => { byCat[x.category] = (byCat[x.category] || 0) + Number(x.amount); expense += Number(x.amount); });
+    // ใช้ชื่อช่างปัจจุบันถ้ามี
+    Object.keys(byStylist).forEach(id => { const s = S.stylists.find(x => x.id === id); if (s) byStylist[id].name = s.name; });
+    return { byStylist, byDay, byCat, revenue, stylistPay, shop, expense, net: shop - expense, count: data.jobs.length };
+}
+
+$('sumMonth').addEventListener('change', renderSummary);
+
+async function renderSummary() {
+    const m = $('sumMonth').value;
+    let data;
+    try { data = await getMonth(m, true); } catch (e) { $('sumKpis').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+    const r = computeSummary(data);
+    $('sumKpis').innerHTML = `
+        <div class="kpi main"><div class="k">กำไรสุทธิร้าน · ${thMonth(m)}</div><div class="v ${r.net < 0 ? 'neg' : ''}">${baht(r.net)} ฿</div></div>
+        <div class="kpi"><div class="k">ยอดขายรวม (${r.count} งาน)</div><div class="v">${baht(r.revenue)}</div></div>
+        <div class="kpi"><div class="k">จ่ายส่วนแบ่งช่าง</div><div class="v">${baht(r.stylistPay)}</div></div>
+        <div class="kpi"><div class="k">ส่วนของร้าน</div><div class="v">${baht(r.shop)}</div></div>
+        <div class="kpi"><div class="k">รายจ่ายร้าน</div><div class="v">${baht(r.expense)}</div></div>`;
+
+    const sts = Object.values(r.byStylist).sort((a, b) => b.revenue - a.revenue);
+    $('sumStylists').innerHTML = sts.length ? `<thead><tr><th>ช่าง</th><th class="num">จำนวนงาน</th><th class="num">ยอดขาย</th><th class="num">ช่างได้</th><th class="num">ร้านได้</th></tr></thead>
+        <tbody>${sts.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.count}</td><td class="num">${baht(s.revenue)}</td><td class="num"><b>${baht(s.stylist)}</b></td><td class="num">${baht(s.shop)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>รวม</td><td class="num">${r.count}</td><td class="num">${baht(r.revenue)}</td><td class="num">${baht(r.stylistPay)}</td><td class="num">${baht(r.shop)}</td></tr></tfoot>`
+        : '<tr><td class="empty">ยังไม่มีงานในเดือนนี้</td></tr>';
+
+    const days = Object.keys(r.byDay).sort();
+    $('sumDays').innerHTML = days.length ? `<thead><tr><th>วันที่</th><th class="num">งาน</th><th class="num">ยอดขาย</th><th class="num hide-sm">ช่างได้</th><th class="num">ร้านได้</th></tr></thead>
+        <tbody>${days.map(d => { const x = r.byDay[d]; return `<tr><td>${thDate(d)}</td><td class="num">${x.count}</td><td class="num">${baht(x.revenue)}</td><td class="num hide-sm">${baht(x.stylist)}</td><td class="num">${baht(x.shop)}</td></tr>`; }).join('')}</tbody>`
+        : '<tr><td class="empty">-</td></tr>';
+
+    const cats = Object.keys(r.byCat);
+    $('sumExpenses').innerHTML = cats.length ? `<tbody>${cats.map(c => `<tr><td>${esc(c)}</td><td class="num">${baht(r.byCat[c])}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>รวมรายจ่าย</td><td class="num">${baht(r.expense)}</td></tr></tfoot>`
+        : '<tr><td class="empty">ยังไม่มีรายจ่ายในเดือนนี้</td></tr>';
+}
+
+$('csvBtn').addEventListener('click', async () => {
+    const m = $('sumMonth').value;
+    const data = await getMonth(m);
+    const r = computeSummary(data);
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [];
+    lines.push([q('สรุปเดือน ' + thMonth(m))].join(','));
+    lines.push(''); lines.push(['ช่าง', 'จำนวนงาน', 'ยอดขาย', 'ช่างได้', 'ร้านได้'].map(q).join(','));
+    Object.values(r.byStylist).forEach(s => lines.push([s.name, s.count, s.revenue, s.stylist, s.shop].map(q).join(',')));
+    lines.push(['รวม', r.count, r.revenue, r.stylistPay, r.shop].map(q).join(','));
+    lines.push(''); lines.push([q('รายจ่ายร้าน'), q(r.expense)].join(','));
+    lines.push([q('กำไรสุทธิร้าน'), q(r.net)].join(','));
+    lines.push(''); lines.push(['วันที่', 'ช่าง', 'บริการ', 'ลูกค้า', 'ราคา', '% ช่าง', 'ช่างได้', 'ร้านได้', 'ชำระโดย', 'หมายเหตุ'].map(q).join(','));
+    data.jobs.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(j =>
+        lines.push([j.date, j.stylistName, j.service, j.customer, j.price, j.commission, j.stylistShare, j.shopShare, j.payment, j.note].map(q).join(',')));
+    lines.push(''); lines.push(['วันที่', 'หมวด', 'รายการ', 'จำนวนเงิน'].map(q).join(','));
+    data.expenses.forEach(x => lines.push([x.date, x.category, x.item, x.amount].map(q).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `HS-Perm-สรุป-${m}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+</script>
+</body>
+</html>
