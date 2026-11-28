@@ -138,16 +138,14 @@ window.HS = (function () {
         return json.data;
     }
 
-    // ส่งข้อมูลการจองไปบันทึก (ไม่รอผล เพื่อไม่ให้ลูกค้าต้องรอก่อนเปิด LINE)
-    function sendBooking(booking) {
-        try {
-            if (!API_URL) { local('booking', { booking }); return; }
-            fetch(API_URL, {
-                method: 'POST', mode: 'no-cors', keepalive: true,
-                body: JSON.stringify({ action: 'booking', booking })
-            }).catch(() => {});
-        } catch (e) { /* ไม่ให้การบันทึกล้มเหลวมาขวางการจอง */ }
+    // ส่งการจองไปบันทึกในระบบหลังร้าน (รอผล เพื่อยืนยันกับลูกค้าว่าจองสำเร็จ)
+    async function book(booking) {
+        if (!API_URL) return local('booking', { booking });
+        const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'booking', booking }) });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+        return json.data;
     }
 
-    return { API_URL, LINE_OA_ID, SERVICES, isDemo: !API_URL, call, publicStylists, sendBooking, share };
+    return { API_URL, LINE_OA_ID, SERVICES, isDemo: !API_URL, call, publicStylists, book, share };
 })();
