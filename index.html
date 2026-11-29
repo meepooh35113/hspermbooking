@@ -4,228 +4,262 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>จองคิว - HS Perm Center</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 
     <!-- ตั้งค่าร้าน + ตัวเชื่อมฐานข้อมูล -->
     <script src="api.js"></script>
 
     <style>
         :root {
-            --gold-primary: #C5A059;
-            --gold-hover: #A68340;
-            --white-bg: #FFFFFF;
-            --text-dark: #2C2C2C;
-            --text-light: #666666;
+            /* โทนกระดาษอุ่น ๆ + ทองของร้าน */
+            --paper: #F6F3EE;
+            --surface: #FFFFFF;
+            --surface-2: #FAF8F4;
+            --ink: #2A2723;
+            --ink-2: #6B655C;
+            --ink-3: #8A8378;
+            --hairline: rgba(42, 39, 35, 0.08);
+            --field-line: rgba(42, 39, 35, 0.18);
+            --gold: #C5A059;          /* สีทองของแบรนด์ ใช้กับเส้นและวงโลโก้ */
+            --accent: #8C6B2F;        /* ทองเข้ม ใช้กับปุ่มและตัวหนังสือ (คอนทราสต์ผ่าน) */
+            --accent-hover: #775A26;
+            --line-green: #06C755;
+            --ease: cubic-bezier(0.2, 0, 0, 1);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Sarabun', sans-serif;
-            font-weight: 300;
-            color: var(--text-dark);
-            background-color: #fff;
-            background-image: linear-gradient(rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.95)), url('IMG_7441.jpg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+            font-weight: 400;
+            line-height: 1.5;
+            color: var(--ink);
+            background: var(--paper);
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
             min-height: 100vh;
-            padding: 20px;
+            padding: 40px 16px;
         }
+
+        .ico { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5;
+            stroke-linecap: round; stroke-linejoin: round; }
 
         .booking-container {
-            background-color: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(8px);
+            background: var(--surface);
             padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            border: 1px solid var(--hairline);
+            box-shadow: 0 1px 2px rgba(42, 39, 35, 0.04), 0 8px 24px rgba(42, 39, 35, 0.06);
             width: 100%;
-            max-width: 500px;
-            text-align: center;
-            animation: fadeInUp 1s ease-out forwards;
-            opacity: 0;
-            transform: translateY(30px);
-            border: 1px solid rgba(197, 160, 89, 0.3);
-            margin: 40px 0;
+            max-width: 480px;
+            animation: enter 320ms var(--ease) both;
         }
-        @media (max-width: 480px) { .booking-container { padding: 28px 20px; } }
+        @media (max-width: 480px) {
+            body { padding: 16px 12px; }
+            .booking-container { padding: 28px 20px; }
+        }
 
+        .head { text-align: center; }
         .shop-logo {
-            width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
-            margin: 0 auto 15px auto; border: 2px solid var(--gold-primary);
-            box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3); display: block; background-color: #fff;
+            width: 72px; height: 72px; border-radius: 50%; object-fit: cover; display: block;
+            margin: 0 auto 16px; border: 1px solid var(--gold); background: var(--surface);
         }
-
         h1 {
             font-family: 'Playfair Display', serif;
-            font-size: 2.2rem;
-            background: linear-gradient(180deg, #E4C583 0%, #C5A059 45%, #8F6F32 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            color: var(--gold-primary);
-            text-shadow: 0 2px 3px rgba(143, 111, 50, 0.25);
-            margin-bottom: 5px;
-            letter-spacing: 2px;
-            font-weight: 700;
+            font-weight: 600;
+            font-size: 2rem;
+            line-height: 1.2;
+            color: var(--accent);
         }
+        p.subtitle { color: var(--ink-2); font-size: 1rem; margin-top: 4px; }
 
-        p.subtitle { color: var(--text-light); font-size: 1.05rem; margin-bottom: 28px; font-weight: 300; }
-
+        /* ข้อมูลร้าน: ไอคอนเรียงคอลัมน์เดียว ข้อความเริ่มเส้นเดียวกัน */
         .shop-details {
-            font-size: 0.92rem; color: var(--text-light); margin-bottom: 30px; padding-bottom: 22px;
-            border-bottom: 1px solid rgba(197, 160, 89, 0.3); line-height: 1.5;
+            list-style: none; margin: 28px 0 0; padding-bottom: 24px;
+            border-bottom: 1px solid var(--gold);          /* เส้นทองเส้นเดียวของร้าน */
+            font-size: 0.9375rem; color: var(--ink-2);
+            display: grid; gap: 8px;
         }
-        .shop-details span {
-            display: flex; align-items: flex-start; justify-content: center; gap: 8px;
-            margin-bottom: 8px; text-align: left;
-        }
-        .shop-details span:last-child { margin-bottom: 0; }
-        .shop-details i { color: var(--gold-primary); font-style: normal; flex-shrink: 0; margin-top: 1px; }
+        .shop-details li { display: flex; align-items: flex-start; gap: 10px; }
+        .shop-details .ico { margin-top: 3px; color: var(--ink-3); }
         .shop-details a {
-            color: var(--text-dark); text-decoration: none; border-bottom: 1px dashed var(--gold-primary);
-            transition: all 0.3s ease;
+            color: var(--ink); text-decoration: underline; text-decoration-color: rgba(140, 107, 47, 0.4);
+            text-underline-offset: 3px; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
         }
-        .shop-details a:hover { color: var(--gold-hover); border-bottom: 1px solid var(--gold-hover); }
-        .shop-details a.phone-link { color: #1E88E5; border-bottom: 1px dashed #1E88E5; font-weight: 500; }
-        .shop-details a.phone-link:hover { color: #1565C0; border-bottom: 1px solid #1565C0; }
+        .shop-details a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+        .shop-details a.phone-link { color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }
 
-        .form-group { text-align: left; margin-bottom: 20px; }
-        label { display: block; font-weight: 500; margin-bottom: 8px; font-size: 0.98rem; color: var(--text-dark); }
+        form { margin-top: 28px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 500; margin-bottom: 4px; font-size: 0.9375rem; color: var(--ink); }
 
         input, select {
-            width: 100%; padding: 10px 5px; border: none; border-bottom: 1.5px solid #D1D1D1; border-radius: 0;
-            font-family: 'Sarabun', sans-serif; font-weight: 400; font-size: 1.05rem; color: var(--text-dark);
-            background-color: transparent; transition: all 0.4s ease;
+            width: 100%; height: 44px; padding: 0; border: none; border-bottom: 1px solid var(--field-line); border-radius: 0;
+            font-family: inherit; font-weight: 400; font-size: 1rem; color: var(--ink);
+            background-color: transparent; transition: border-color 150ms var(--ease);
             appearance: none; -webkit-appearance: none; -moz-appearance: none;
         }
-        .select-wrapper { position: relative; }
-        .select-wrapper::after {
-            content: "▼"; font-size: 0.7rem; color: var(--gold-primary); position: absolute;
-            right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none;
+        input::placeholder { color: var(--ink-3); }
+        select:invalid { color: var(--ink-3); }
+        select option { color: var(--ink); }
+        select {
+            padding-right: 24px; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8378' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 0 center; background-size: 16px;
         }
-        input:focus, select:focus {
-            outline: none; border-bottom: 1.5px solid var(--gold-primary); background-color: rgba(255, 255, 255, 0.4);
-        }
+        input:hover, select:hover { border-bottom-color: rgba(42, 39, 35, 0.32); }
+        input:focus, select:focus { outline: none; border-bottom: 1px solid var(--accent); box-shadow: 0 1px 0 var(--accent); }
 
         button[type="submit"] {
-            width: 100%; padding: 16px; background-color: var(--gold-primary); color: white; border: none;
-            border-radius: 4px; font-family: 'Sarabun', sans-serif; font-size: 1.15rem; font-weight: 500;
-            cursor: pointer; margin-top: 20px; transition: all 0.4s ease; box-shadow: 0 4px 15px rgba(197, 160, 89, 0.2);
+            width: 100%; height: 52px; margin-top: 8px; background: var(--accent); color: #fff; border: none;
+            border-radius: 10px; font-family: inherit; font-size: 1.0625rem; font-weight: 500; cursor: pointer;
+            transition: background-color 150ms var(--ease), transform 100ms var(--ease);
         }
-        button[type="submit"]:hover {
-            background-color: var(--gold-hover); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(197, 160, 89, 0.4);
-        }
+        button[type="submit"]:hover { background: var(--accent-hover); }
+        button[type="submit"]:active { transform: scale(0.99); }
+        button[type="submit"]:disabled { opacity: .6; cursor: wait; }
+        button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-        /* --- สไตล์ Modal และ Loading --- */
+        /* --- Modal และ Loading --- */
         .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); z-index: 1000;
-            justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease;
+            display: none; position: fixed; inset: 0; padding: 16px;
+            background: rgba(30, 27, 24, 0.56); z-index: 1000;
+            justify-content: center; align-items: center;
         }
-        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-overlay.active { display: flex; }
         .modal-content {
-            background: var(--white-bg); padding: 40px; border-radius: 12px; text-align: center; max-width: 400px;
-            width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); position: relative; animation: fadeInUp 0.4s ease-out forwards;
+            background: var(--surface); padding: 32px 28px 28px; border-radius: 16px; text-align: center; max-width: 400px;
+            width: 100%; position: relative; box-shadow: 0 16px 40px rgba(30, 27, 24, 0.2);
+            animation: enter 240ms var(--ease) both;
         }
         .modal-logo {
-            width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 15px auto;
-            border: 2px solid var(--gold-primary); background-color: #fff; display: block;
-            box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3);
+            width: 56px; height: 56px; border-radius: 50%; object-fit: cover; margin: 0 auto 12px;
+            border: 1px solid var(--gold); background: var(--surface); display: block;
         }
-        .modal-content h3 { font-family: 'Sarabun', sans-serif; color: var(--gold-primary); margin-bottom: 10px; font-size: 1.4rem; font-weight: 500; }
-        .modal-content p { font-size: 1rem; color: var(--text-dark); margin-bottom: 25px; line-height: 1.5; }
-        .summary { text-align: left; background: #FBF7EE; border: 1px solid rgba(197,160,89,.3); border-radius: 8px;
-            padding: 14px 16px; margin-bottom: 20px; font-size: .98rem; line-height: 1.8; }
-        .summary b { font-weight: 500; }
-        .btn-line { display: block; width: 100%; padding: 13px; border-radius: 4px; background: #06C755; color: #fff;
-            text-decoration: none; font-weight: 500; font-size: 1.02rem; margin-bottom: 10px; }
-        .btn-line:hover { background: #05a948; }
-        .btn-plain { display: block; width: 100%; padding: 12px; border-radius: 4px; background: #fff; color: var(--gold-hover);
-            border: 1px solid var(--gold-primary); font-family: inherit; font-size: 1rem; cursor: pointer; }
-        .modal-content .hint { font-size: .88rem; color: var(--text-light); margin: 14px 0 0; }
-        button[type="submit"]:disabled { opacity: .6; cursor: wait; transform: none; }
-        .close-btn {
-            background: none; border: none; font-size: 1.8rem; color: var(--text-light); position: absolute;
-            top: 15px; right: 20px; cursor: pointer; transition: color 0.3s;
-        }
-        .close-btn:hover { color: var(--text-dark); }
+        .modal-content h3 { color: var(--ink); margin-bottom: 4px; font-size: 1.25rem; font-weight: 500; }
+        .modal-content p { font-size: 0.9375rem; color: var(--ink-2); margin-bottom: 20px; }
 
-        @keyframes pulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(197, 160, 89, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
+        /* ใบนัด: สิ่งเดียวบนหน้าที่ตั้งใจให้ดูเป็น "ของจริง" */
+        .slip {
+            position: relative; text-align: left; background: var(--surface-2); border: 1px solid var(--hairline);
+            border-top: 2px solid var(--gold); border-radius: 12px; margin-bottom: 20px; overflow: hidden;
         }
-        .loading-logo { width: 120px; height: 120px; animation: pulse 1.5s infinite; }
+        .slip-when { padding: 16px 20px 16px; }
+        .slip-date { font-size: 1.375rem; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }
+        .slip-time { color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; margin-top: 2px; }
+        .slip-cut { position: relative; height: 0; border-top: 1px dashed rgba(42, 39, 35, 0.2); margin: 0 12px; }
+        .slip-cut::before, .slip-cut::after {
+            content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%;
+            background: var(--surface); border: 1px solid var(--hairline);
+        }
+        .slip-cut::before { left: -21px; }
+        .slip-cut::after { right: -21px; }
+        .slip dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; padding: 16px 20px; font-size: 0.9375rem; }
+        .slip dt { color: var(--ink-3); }
+        .slip dd { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+        .btn-line, .btn-plain {
+            display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px;
+            border-radius: 10px; font-family: inherit; font-size: 1rem; font-weight: 500; text-decoration: none; cursor: pointer;
+            transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+        }
+        .btn-line { background: var(--line-green); color: #fff; margin-bottom: 8px; }
+        .btn-line:hover { background: #05A948; }
+        .btn-plain { background: var(--surface); color: var(--ink); border: 1px solid var(--field-line); }
+        .btn-plain:hover { border-color: var(--accent); color: var(--accent); }
+        .modal-content .hint { font-size: 0.875rem; color: var(--ink-2); margin: 16px 0 0; }
+        .close-btn {
+            position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; display: grid; place-items: center;
+            background: none; border: none; border-radius: 8px; color: var(--ink-3); cursor: pointer;
+            transition: background-color 150ms var(--ease), color 150ms var(--ease);
+        }
+        .close-btn .ico { width: 18px; height: 18px; }
+        .close-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+        /* กำลังส่ง: วงทองหมุนรอบโลโก้ เป็นสถานะที่กำลังทำงานจริง */
+        .loading { display: grid; justify-items: center; gap: 16px; color: #fff; font-size: 1.0625rem; font-weight: 500; }
+        .loading-mark { position: relative; width: 88px; height: 88px; }
+        .loading-mark img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; background: #fff; display: block; }
+        .loading-mark::after {
+            content: ""; position: absolute; inset: -6px; border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.16); border-top-color: var(--gold);
+            animation: spin 900ms linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+        }
     </style>
 </head>
 <body>
 
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+        <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15M9 3.236v15"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    </svg>
+
     <div class="booking-container">
-        <img src="IMG_7441.jpg" alt="HS Perm Center Logo" class="shop-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
-
-        <h1>HS Perm Center</h1>
-        <p class="subtitle">ระบบจองคิวรับบริการล่วงหน้า</p>
-
-        <div class="shop-details">
-            <span><i>📍</i> ที่อยู่: Hs perm center BigC สุขาภิบาล5</span>
-            <span><i>🗺️</i> <a href="https://share.google/isg7hAclVDfuefSrgP" target="_blank">เปิดแผนที่ Google Maps</a></span>
-            <span><i>📞</i> สอบถามรายละเอียดเพิ่มเติม โทร <a href="tel:0219144828" class="phone-link">02 191 4828</a></span>
-            <span><i>⏰</i> เปิดบริการ: 10:00 น. - 20:00 น.</span>
+        <div class="head">
+            <img src="IMG_7441.jpg" alt="HS Perm Center" class="shop-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
+            <h1>HS Perm Center</h1>
+            <p class="subtitle">จองคิวทำผมล่วงหน้า</p>
         </div>
+
+        <ul class="shop-details">
+            <li><svg class="ico"><use href="#i-pin"/></svg><span>BigC สุขาภิบาล 5</span></li>
+            <li><svg class="ico"><use href="#i-map"/></svg><a href="https://share.google/isg7hAclVDfuefSrgP" target="_blank" rel="noopener">เปิดแผนที่ใน Google Maps</a></li>
+            <li><svg class="ico"><use href="#i-phone"/></svg><span>สอบถามโทร <a href="tel:0219144828" class="phone-link">02 191 4828</a></span></li>
+            <li><svg class="ico"><use href="#i-clock"/></svg><span>เปิด 10:00–20:00 น.</span></li>
+        </ul>
 
         <form id="bookingForm">
             <div class="form-group">
                 <label for="name">ชื่อเล่น</label>
-                <input type="text" id="name" name="name" placeholder="กรุณากรอกชื่อเล่นของคุณ" required>
+                <input type="text" id="name" name="name" placeholder="ชื่อเล่นของคุณ" required>
             </div>
 
             <div class="form-group">
                 <label for="phone">เบอร์โทรศัพท์</label>
-                <input type="tel" id="phone" name="phone" placeholder="08X-XXX-XXXX" required>
+                <input type="tel" id="phone" name="phone" placeholder="08X XXX XXXX" inputmode="tel" required>
             </div>
 
             <div class="form-group">
-                <label for="service">บริการที่ต้องการ</label>
-                <div class="select-wrapper">
-                    <select id="service" name="service" required>
-                        <option value="" disabled selected>-- กรุณาเลือกบริการ --</option>
-                    </select>
-                </div>
+                <label for="service">บริการ</label>
+                <select id="service" name="service" required>
+                    <option value="" disabled selected>เลือกบริการ</option>
+                </select>
             </div>
 
             <div class="form-group">
-                <label for="stylist">เลือกช่างผู้เชี่ยวชาญ (Stylist)</label>
-                <div class="select-wrapper">
-                    <!-- รายชื่อช่างโหลดจากหน้าหลังร้านอัตโนมัติ เพิ่ม/ลบช่างที่ admin.html -->
-                    <select id="stylist" name="stylist" required>
-                        <option value="" disabled selected>กำลังโหลดรายชื่อช่าง...</option>
-                    </select>
-                </div>
+                <label for="stylist">ช่าง</label>
+                <!-- รายชื่อช่างโหลดจากหน้าหลังร้านอัตโนมัติ เพิ่ม/ลบช่างที่ admin.html -->
+                <select id="stylist" name="stylist" required>
+                    <option value="" disabled selected>กำลังโหลดรายชื่อช่าง…</option>
+                </select>
             </div>
 
             <div class="form-group">
-                <label for="date">วันที่ต้องการรับบริการ</label>
+                <label for="date">วันที่</label>
                 <input type="date" id="date" name="date" required min="">
             </div>
 
             <div class="form-group">
-                <label for="time">รอบเวลา (Time Slot)</label>
-                <div class="select-wrapper">
-                    <select id="time" name="time" required>
-                        <option value="" disabled selected>-- กรุณาเลือกรอบเวลา --</option>
-                        <option value="10:00 - 12:00 น.">10:00 - 12:00 น.</option>
-                        <option value="12:00 - 14:00 น.">12:00 - 14:00 น.</option>
-                        <option value="14:00 - 16:00 น.">14:00 - 16:00 น.</option>
-                        <option value="16:00 - 18:00 น.">16:00 - 18:00 น.</option>
-                        <option value="18:00 - 20:00 น.">18:00 - 20:00 น.</option>
-                    </select>
-                </div>
+                <label for="time">รอบเวลา</label>
+                <select id="time" name="time" required>
+                    <option value="" disabled selected>เลือกรอบเวลา</option>
+                    <option value="10:00 - 12:00 น.">10:00 - 12:00 น.</option>
+                    <option value="12:00 - 14:00 น.">12:00 - 14:00 น.</option>
+                    <option value="14:00 - 16:00 น.">14:00 - 16:00 น.</option>
+                    <option value="16:00 - 18:00 น.">16:00 - 18:00 น.</option>
+                    <option value="18:00 - 20:00 น.">18:00 - 20:00 น.</option>
+                </select>
             </div>
 
             <button type="submit" id="submitBtn">ยืนยันการจอง</button>
@@ -234,21 +268,21 @@
 
     <!-- กำลังส่งการจอง -->
     <div class="modal-overlay" id="loadingModal">
-        <div class="modal-content" style="background: transparent; box-shadow: none; border: none;">
-            <img src="IMG_7441.jpg" alt="Logo" class="modal-logo loading-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
-            <h3 style="color: white; margin-top: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">กำลังส่งการจอง...</h3>
+        <div class="loading" role="status">
+            <div class="loading-mark"><img src="IMG_7441.jpg" alt="" onerror="this.onerror=null;this.src=LOGO_FALLBACK"></div>
+            <span>กำลังส่งการจอง…</span>
         </div>
     </div>
 
     <!-- ผลการจอง -->
     <div class="modal-overlay" id="resultModal">
-        <div class="modal-content">
-            <button class="close-btn" id="closeModal" aria-label="ปิด">&times;</button>
-            <img src="IMG_7441.jpg" alt="Logo" class="modal-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+            <button class="close-btn" id="closeModal" aria-label="ปิด"><svg class="ico"><use href="#i-x"/></svg></button>
+            <img src="IMG_7441.jpg" alt="" class="modal-logo" onerror="this.onerror=null;this.src=LOGO_FALLBACK">
             <h3 id="resultTitle"></h3>
             <p id="resultText"></p>
-            <div class="summary" id="resultSummary"></div>
-            <a class="btn-line" id="lineBtn" target="_blank" rel="noopener">💬 ทักแชทร้านทาง LINE</a>
+            <div class="slip" id="resultSummary"></div>
+            <a class="btn-line" id="lineBtn" target="_blank" rel="noopener"><svg class="ico"><use href="#i-chat"/></svg><span id="lineLabel"></span></a>
             <button class="btn-plain" id="doneBtn">เสร็จสิ้น</button>
             <p class="hint" id="resultHint"></p>
         </div>
@@ -279,7 +313,7 @@
         const ANY_STYLIST = 'ไม่ระบุ (ช่างท่านใดก็ได้)';
         function fillStylists(list) {
             stylistSelect.innerHTML = '';
-            const ph = new Option('-- กรุณาเลือกช่าง --', '');
+            const ph = new Option('เลือกช่าง', '');
             ph.disabled = true; ph.selected = true;
             stylistSelect.add(ph);
             list.forEach(s => {
@@ -303,16 +337,25 @@
         const todayStr = getTodayString();
         dateInput.setAttribute('min', todayStr);
 
+        const TH_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+        const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        function thaiDate(s) {
+            const d = new Date(s + 'T00:00:00');
+            return `วัน${TH_DAYS[d.getDay()]}ที่ ${d.getDate()} ${TH_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`;
+        }
+
         function showResult(ok, b) {
             const [y, m, d] = b.date.split('-');
             const dateTxt = `${d}/${m}/${y}`;
-            $('resultTitle').textContent = ok ? '✅ จองคิวสำเร็จ' : 'ส่งการจองไม่สำเร็จ';
+            $('resultTitle').textContent = ok ? 'จองคิวแล้ว' : 'ส่งการจองไม่สำเร็จ';
             $('resultText').textContent = ok
                 ? `ขอบคุณค่ะ คุณ${b.name} ร้านได้รับการจองแล้ว`
-                : 'ระบบขัดข้องชั่วคราว กรุณากดปุ่ม LINE ด้านล่างเพื่อส่งการจองให้ร้านโดยตรง';
+                : 'ระบบขัดข้องชั่วคราว กดปุ่ม LINE ด้านล่างเพื่อส่งการจองให้ร้านโดยตรง';
             $('resultSummary').innerHTML =
-                `<b>บริการ:</b> ${esc(b.service)}<br><b>ช่าง:</b> ${esc(b.stylist)}<br>` +
-                `<b>วันที่:</b> ${dateTxt}<br><b>เวลา:</b> ${esc(b.time)}<br><b>เบอร์โทร:</b> ${esc(b.phone)}`;
+                `<div class="slip-when"><div class="slip-date">${esc(thaiDate(b.date))}</div>` +
+                `<div class="slip-time">${esc(b.time)}</div></div><div class="slip-cut"></div>` +
+                `<dl><dt>บริการ</dt><dd>${esc(b.service)}</dd><dt>ช่าง</dt><dd>${esc(b.stylist)}</dd>` +
+                `<dt>ชื่อ</dt><dd>คุณ${esc(b.name)}</dd><dt>เบอร์โทร</dt><dd>${esc(b.phone)}</dd></dl>`;
 
             // ปุ่ม LINE: ถ้าจองสำเร็จ แค่เปิดแชทร้าน / ถ้าไม่สำเร็จ แนบข้อความการจองไปให้ด้วย
             const message = `📋 จองคิว HS Perm Center\nชื่อ: ${b.name}\nเบอร์โทร: ${b.phone}\nบริการ: ${b.service}\n` +
@@ -320,10 +363,10 @@
             $('lineBtn').href = ok
                 ? `https://line.me/R/ti/p/${encodeURIComponent(LINE_OA_ID)}`
                 : `https://line.me/R/oaMessage/${LINE_OA_ID}/?${encodeURIComponent(message)}`;
-            $('lineBtn').textContent = ok ? '💬 ทักแชทร้านทาง LINE (ไม่บังคับ)' : '💬 ส่งการจองทาง LINE';
+            $('lineLabel').textContent = ok ? 'ทักแชททางร้าน (สอบถามเพิ่มเติม)' : 'ส่งการจองทาง LINE';
             $('doneBtn').hidden = !ok;
             $('resultHint').textContent = ok
-                ? 'หากต้องการเปลี่ยนแปลงหรือยกเลิก โทร 02 191 4828 หรือทักแชท LINE ได้เลยค่ะ'
+                ? 'ต้องการเปลี่ยนหรือยกเลิก โทร 02 191 4828 หรือทักแชท LINE ได้เลยค่ะ'
                 : 'หรือโทร 02 191 4828';
             resultModal.classList.add('active');
         }
