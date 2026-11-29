@@ -363,7 +363,7 @@
             $('lineBtn').href = ok
                 ? `https://line.me/R/ti/p/${encodeURIComponent(LINE_OA_ID)}`
                 : `https://line.me/R/oaMessage/${LINE_OA_ID}/?${encodeURIComponent(message)}`;
-            $('lineLabel').textContent = ok ? 'ทักแชทร้านทาง LINE (ไม่บังคับ)' : 'ส่งการจองทาง LINE';
+            $('lineLabel').textContent = ok ? 'ทักแชททางร้าน (สอบถามเพิ่มเติม)' : 'ส่งการจองทาง LINE';
             $('doneBtn').hidden = !ok;
             $('resultHint').textContent = ok
                 ? 'ต้องการเปลี่ยนหรือยกเลิก โทร 02 191 4828 หรือทักแชท LINE ได้เลยค่ะ'
