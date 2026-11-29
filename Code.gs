@@ -6,7 +6,7 @@
 
 const SHEETS = {
   Stylists: ['id', 'name', 'title', 'commission', 'active', 'order'],
-  Bookings: ['id', 'createdAt', 'name', 'phone', 'service', 'stylist', 'date', 'time', 'status'],
+  Bookings: ['id', 'createdAt', 'name', 'phone', 'service', 'stylist', 'date', 'time', 'status', 'eventId'],
   Jobs:     ['id', 'date', 'stylistId', 'stylistName', 'customer', 'service', 'price', 'commission',
              'stylistShare', 'shopShare', 'payment', 'note', 'bookingId', 'createdAt'],
   Expenses: ['id', 'date', 'category', 'item', 'amount', 'note', 'createdAt']
@@ -59,7 +59,7 @@ function handle_(action, p) {
     case 'bookings':
       return rows_('Bookings').filter(b => b.date >= p.from && b.date <= p.to).map(strip_);
     case 'setBookingStatus':
-      return withLock_(() => updateById_('Bookings', p.id, { status: p.status }));
+      return withLock_(() => setBookingStatus_(p.id, p.status));
     case 'month':
       return {
         jobs: rows_('Jobs').filter(j => String(j.date).indexOf(p.month) === 0).map(strip_),
@@ -117,8 +117,15 @@ function addBooking_(b) {
   const row = { id: uid_('B'), createdAt: new Date().toISOString(), name: clip(b.name, 60),
                 phone: clip(b.phone, 20), service: clip(b.service, 80), stylist: clip(b.stylist, 80),
                 date: clip(b.date, 10), time: clip(b.time, 30), status: 'รอยืนยัน' };
+  row.eventId = calendarSafe_(() => upsertEvent_(row)) || '';
   append_('Bookings', row);
   return row.id;
+}
+
+function setBookingStatus_(id, status) {
+  updateById_('Bookings', id, { status: status });
+  syncBookingEvent_(id);
+  return true;
 }
 
 function addJob_(j) {
@@ -133,7 +140,7 @@ function addJob_(j) {
                 stylistShare: stylistShare, shopShare: price - stylistShare, payment: j.payment || '',
                 note: j.note || '', bookingId: j.bookingId || '', createdAt: new Date().toISOString() };
   append_('Jobs', row);
-  if (j.bookingId) updateById_('Bookings', j.bookingId, { status: 'เสร็จแล้ว' });
+  if (j.bookingId) setBookingStatus_(j.bookingId, 'เสร็จแล้ว');
   return row;
 }
 
@@ -150,6 +157,105 @@ function updateJob_(id, j) {
                                    payment: j.payment || '', note: j.note || '' });
 }
 
+/* ---------------- Google Calendar ----------------
+   ทุกคิวจองจะขึ้นเป็นนัดในปฏิทิน "คิวร้าน HS Perm Center" (ปฏิทินแยกจากปฏิทินหลัก)
+   สีของนัดแยกตามช่าง (ลำดับในแท็บจัดการช่าง) คิวที่ไม่ระบุช่างเป็นสีเทา
+   รอยืนยัน = มี [รอยืนยัน] นำหน้า, ยืนยันแล้ว = ชื่อปกติ, เสร็จแล้ว = [เสร็จแล้ว], ยกเลิก = ลบนัดออก
+   ถ้าปฏิทินมีปัญหา การจองยังบันทึกลงชีตได้ตามปกติ */
+
+const CALENDAR_NAME = 'คิวร้าน HS Perm Center';
+const SHOP_TZ = 'Asia/Bangkok';
+// สีของ Google Calendar ตามลำดับช่าง: น้ำเงิน, เขียว, ส้ม, ม่วง, ฟ้า, เหลือง, เขียวอ่อน, ฟ้าอ่อน, ชมพู
+const STYLIST_COLORS = ['9', '10', '6', '3', '7', '5', '2', '1', '4'];
+const NO_STYLIST_COLOR = '8';   // เทา
+const STATUS_PREFIX = { 'รอยืนยัน': '[รอยืนยัน] ', 'ยืนยันแล้ว': '', 'เสร็จแล้ว': '[เสร็จแล้ว] ' };
+
+/** เรียกครั้งเดียวหลังอัปเดตโค้ด: สร้างปฏิทินร้าน ขอสิทธิ์ปฏิทิน และใส่คิวที่ยังไม่ถึงวันลงปฏิทิน */
+function setupCalendar() {
+  const cal = shopCalendar_();
+  const today = Utilities.formatDate(new Date(), SHOP_TZ, 'yyyy-MM-dd');
+  let added = 0;
+  withLock_(() => rows_('Bookings').forEach(b => {
+    if (b.date >= today && !b.eventId && b.status !== 'ยกเลิก') {
+      const id = calendarSafe_(() => upsertEvent_(b));
+      if (id) { updateById_('Bookings', b.id, { eventId: id }); added++; }
+    }
+  }));
+  Logger.log('ปฏิทิน "' + cal.getName() + '" พร้อมใช้งาน ใส่คิวที่ยังไม่ถึงวันเพิ่ม ' + added + ' คิว');
+}
+
+function shopCalendar_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('CALENDAR_ID');
+  let cal = id ? CalendarApp.getCalendarById(id) : null;
+  if (!cal) {
+    cal = CalendarApp.createCalendar(CALENDAR_NAME, { timeZone: SHOP_TZ, color: CalendarApp.Color.BROWN });
+    props.setProperty('CALENDAR_ID', cal.getId());
+  }
+  return cal;
+}
+
+/** สร้างหรืออัปเดตนัดของคิวนี้ คืนค่า eventId (หรือ '' ถ้าคิวถูกยกเลิก) */
+function upsertEvent_(b) {
+  const cal = shopCalendar_();
+  let ev = b.eventId ? cal.getEventById(b.eventId) : null;
+  if (b.status === 'ยกเลิก') { if (ev) ev.deleteEvent(); return ''; }
+
+  const slot = slotTimes_(b.date, b.time);
+  const title = (STATUS_PREFIX[b.status] || '') + 'คุณ' + b.name + ' · ' + shortService_(b.service) + ' · ' + stylistName_(b.stylist);
+  const desc = ['เบอร์โทร: ' + b.phone, 'บริการ: ' + b.service, 'ช่าง: ' + b.stylist,
+                'รอบเวลา: ' + b.time, 'สถานะ: ' + b.status, '', 'จองผ่านเว็บ · รหัส ' + b.id].join('\n');
+  if (ev) {
+    ev.setTitle(title); ev.setTime(slot.start, slot.end); ev.setDescription(desc);
+  } else {
+    ev = cal.createEvent(title, slot.start, slot.end, { description: desc });
+  }
+  ev.setColor(stylistColor_(b.stylist));
+  return ev.getId();
+}
+
+function syncBookingEvent_(id) {
+  const b = findRow_('Bookings', id);
+  if (!b) return;
+  const eventId = calendarSafe_(() => upsertEvent_(b));
+  if (eventId !== null && eventId !== b.eventId) updateById_('Bookings', id, { eventId: eventId });
+}
+
+/** "14:00 - 16:00 น." -> เวลาเริ่ม/จบตามเวลาไทย ถ้าอ่านไม่ออกใช้ 10:00-12:00 */
+function slotTimes_(date, time) {
+  const m = String(time || '').match(/(\d{1,2})[:.](\d{2})\D+(\d{1,2})[:.](\d{2})/);
+  const s = m ? [m[1], m[2]] : ['10', '00'], e = m ? [m[3], m[4]] : ['12', '00'];
+  const at = (hh, mm) => Utilities.parseDate(date + ' ' + ('0' + hh).slice(-2) + ':' + mm, SHOP_TZ, 'yyyy-MM-dd HH:mm');
+  return { start: at(s[0], s[1]), end: at(e[0], e[1]) };
+}
+
+// "ดัดผม (Perm)" -> "ดัดผม" ให้ชื่อนัดสั้น อ่านง่ายในมือถือ
+function shortService_(s) { return String(s || '').replace(/\s*\([^)]*\)\s*$/, '') || 'นัด'; }
+
+// ค่าในชีตเป็น "รุ่ง (Senior Stylist)" หรือ "ไม่ระบุ (ช่างท่านใดก็ได้)"
+function stylistName_(label) {
+  const s = matchStylist_(label);
+  return s ? s.name : 'ไม่ระบุช่าง';
+}
+
+function matchStylist_(label) {
+  const l = String(label || '');
+  const list = rows_('Stylists').map(cleanStylist_).sort((a, b) => a.order - b.order);
+  const s = list.find(x => l === x.name || l.indexOf(x.name + ' (') === 0);
+  if (s) s.index = list.indexOf(s);
+  return s || null;
+}
+
+function stylistColor_(label) {
+  const s = matchStylist_(label);
+  return s ? STYLIST_COLORS[s.index % STYLIST_COLORS.length] : NO_STYLIST_COLOR;
+}
+
+/** ปฏิทินพังต้องไม่ทำให้การจองพัง: คืน null เมื่อผิดพลาด */
+function calendarSafe_(fn) {
+  try { return fn(); } catch (err) { console.error('Calendar: ' + (err && err.message || err)); return null; }
+}
+
 /* ---------------- ตัวช่วยจัดการชีต ---------------- */
 
 function sheet_(name) {
@@ -163,9 +269,22 @@ function sheet_(name) {
     head.forEach((h, i) => {
       if (NUMERIC.indexOf(h) < 0 && h !== 'active') sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
     });
+  } else if (!sheet_.checked[name]) {
+    // ชีตเก่าที่สร้างก่อนมีคอลัมน์ใหม่ (เช่น eventId) ให้เติมหัวคอลัมน์ที่ขาดต่อท้าย
+    const head = SHEETS[name];
+    const have = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].filter(String);
+    if (have.length < head.length) {
+      sh.getRange(1, have.length + 1, 1, head.length - have.length).setValues([head.slice(have.length)])
+        .setFontWeight('bold').setBackground('#F3E9D2');
+      head.slice(have.length).forEach((h, k) => {
+        if (NUMERIC.indexOf(h) < 0) sh.getRange(2, have.length + k + 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
+      });
+    }
   }
+  sheet_.checked[name] = true;
   return sh;
 }
+sheet_.checked = {};
 
 function rows_(name) {
   const sh = sheet_(name);
