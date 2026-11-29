@@ -5,129 +5,172 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>หลังร้าน - HS Perm Center</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
     <script src="api.js"></script>
     <style>
         :root {
-            --gold-primary: #C5A059;
-            --gold-hover: #A68340;
-            --gold-soft: #F7F0E1;
-            --line: rgba(197, 160, 89, 0.3);
-            --white-bg: #FFFFFF;
-            --text-dark: #2C2C2C;
-            --text-light: #666666;
-            --ok: #2E7D32;
-            --warn: #B26A00;
-            --bad: #C62828;
+            --paper: #F7F5F1;
+            --surface: #FFFFFF;
+            --surface-2: #FAF8F5;
+            --ink: #2A2723;
+            --ink-2: #6B655C;
+            --ink-3: #8A8378;
+            --hairline: rgba(42, 39, 35, 0.08);
+            --hairline-2: rgba(42, 39, 35, 0.05);
+            --field-line: rgba(42, 39, 35, 0.18);
+            --gold: #C5A059;          /* ทองของแบรนด์: วงโลโก้ + เส้นทองใต้หัว */
+            --accent: #8C6B2F;        /* ทองเข้มสำหรับปุ่มและตัวหนังสือ */
+            --accent-hover: #775A26;
+            --accent-soft: #F5EFE3;
+            --ok: #3D7A4A;
+            --warn: #9A6A12;
+            --bad: #A8443A;
+            --bad-soft: #F8ECEA;
+            --ease: cubic-bezier(0.2, 0, 0, 1);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         [hidden] { display: none !important; }
         body {
-            font-family: 'Sarabun', sans-serif; font-weight: 300; color: var(--text-dark);
-            background: #FBF8F2; min-height: 100vh;
+            font-family: 'Sarabun', sans-serif; font-weight: 400; line-height: 1.5; color: var(--ink);
+            background: var(--paper); min-height: 100vh;
         }
-        h1 {
-            font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 1px;
-            background: linear-gradient(180deg, #E4C583 0%, #C5A059 45%, #8F6F32 100%);
-            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-            color: var(--gold-primary);
-        }
-        h2 { font-weight: 500; font-size: 1.2rem; color: var(--gold-hover); margin-bottom: 14px; }
+        .ico { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5;
+            stroke-linecap: round; stroke-linejoin: round; }
+        h1 { font-family: 'Playfair Display', serif; font-weight: 600; color: var(--accent); line-height: 1.2; }
+        h2 { font-weight: 500; font-size: 1.125rem; color: var(--ink); margin-bottom: 16px; }
         .logo {
-            width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);
-            background: #fff; flex-shrink: 0;
+            width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold);
+            background: var(--surface); flex-shrink: 0;
         }
+        button:focus-visible, a:focus-visible, tr.exp-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
         /* ----- Login ----- */
-        .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .login-card { max-width: 380px; width: 100%; text-align: center; }
-        .login-card .logo { width: 90px; height: 90px; margin: 0 auto 14px; display: block; }
-        .login-card h1 { font-size: 2rem; }
-        .subtitle { color: var(--text-light); margin-bottom: 24px; }
-        .demo-note { margin-top: 16px; font-size: .88rem; color: var(--warn); background: #FFF6E5; padding: 8px 10px; border-radius: 6px; }
-        .err { color: var(--bad); margin-top: 10px; min-height: 1.2em; font-size: .95rem; }
+        .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .login-card { max-width: 380px; width: 100%; text-align: center; padding: 32px 28px; }
+        .login-card .logo { width: 72px; height: 72px; margin: 0 auto 16px; display: block; }
+        .login-card h1 { font-size: 1.75rem; }
+        .subtitle { color: var(--ink-2); margin: 4px 0 24px; }
+        .demo-note { margin-top: 16px; font-size: .875rem; color: var(--warn); background: #F7F0E2; padding: 8px 12px; border-radius: 8px; }
+        .err { color: var(--bad); margin-top: 8px; min-height: 1.5em; font-size: .9375rem; }
 
         /* ----- Layout ----- */
         .topbar {
-            display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff;
-            border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface);
         }
-        .topbar h1 { font-size: 1.35rem; flex: 1; min-width: 0; }
-        .topbar small { display: block; color: var(--text-light); font-family: 'Sarabun'; font-size: .8rem; -webkit-text-fill-color: var(--text-light); letter-spacing: 0; font-weight: 400; }
+        .topbar h1 { font-size: 1.25rem; flex: 1; min-width: 0; }
+        .topbar small { display: block; color: var(--ink-3); font-family: 'Sarabun', sans-serif; font-size: .8125rem; font-weight: 400; margin-top: 2px; }
         .tabs {
-            display: flex; gap: 4px; padding: 8px 12px 0; background: #fff; border-bottom: 1px solid var(--line);
+            display: flex; gap: 4px; padding: 0 12px; background: var(--surface);
+            border-bottom: 1px solid var(--gold);          /* เส้นทองเส้นเดียวของร้าน */
             overflow-x: auto; position: sticky; top: 0; z-index: 10; scrollbar-width: none;
         }
+        .tabs::-webkit-scrollbar { display: none; }
         .tabs button {
-            flex-shrink: 0; border: none; background: none; padding: 10px 14px; font-family: inherit; font-size: 1rem;
-            color: var(--text-light); cursor: pointer; border-bottom: 3px solid transparent; font-weight: 400;
+            flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px;
+            border: none; background: none; font-family: inherit; font-size: .9375rem; color: var(--ink-2); cursor: pointer;
+            box-shadow: inset 0 -2px 0 transparent; transition: color 150ms var(--ease), box-shadow 150ms var(--ease);
         }
-        .tabs button.active { color: var(--gold-hover); border-bottom-color: var(--gold-primary); font-weight: 500; }
-        main { max-width: 960px; margin: 0 auto; padding: 18px 16px 60px; }
+        .tabs button .ico { color: var(--ink-3); transition: color 150ms var(--ease); }
+        .tabs button:hover { color: var(--ink); }
+        .tabs button.active { color: var(--ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--accent); }
+        .tabs button.active .ico { color: var(--accent); }
+        main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
         section[hidden] { display: none; }
         .card {
-            background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px;
-            box-shadow: 0 8px 24px rgba(0,0,0,.05); margin-bottom: 18px;
+            background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; padding: 20px;
+            margin-bottom: 16px;
         }
+        @media (min-width: 720px) { .card { padding: 24px; } }
 
         /* ----- Forms ----- */
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 18px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 20px; }
         .form-group { text-align: left; }
-        label { display: block; font-weight: 500; margin-bottom: 4px; font-size: .92rem; }
+        label { display: block; font-weight: 500; margin-bottom: 4px; font-size: .875rem; color: var(--ink-2); }
         input, select, textarea {
-            width: 100%; padding: 9px 4px; border: none; border-bottom: 1.5px solid #D1D1D1; border-radius: 0;
-            font-family: inherit; font-size: 1.02rem; color: var(--text-dark); background: transparent;
+            width: 100%; height: 40px; padding: 0; border: none; border-bottom: 1px solid var(--field-line); border-radius: 0;
+            font-family: inherit; font-size: 1rem; color: var(--ink); background: transparent;
+            transition: border-color 150ms var(--ease);
         }
-        input:focus, select:focus { outline: none; border-bottom-color: var(--gold-primary); }
+        select {
+            appearance: none; -webkit-appearance: none; padding-right: 24px; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8378' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 0 center; background-size: 16px;
+        }
+        input::placeholder { color: var(--ink-3); }
+        input:focus, select:focus { outline: none; border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
         .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-            padding: 11px 18px; background: var(--gold-primary); color: #fff; border: none; border-radius: 6px;
-            font-family: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; transition: background .2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px;
+            padding: 0 16px; background: var(--accent); color: #fff; border: 1px solid transparent; border-radius: 8px;
+            font-family: inherit; font-size: .9375rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+            transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 100ms var(--ease);
         }
-        .btn:hover { background: var(--gold-hover); }
-        .btn.block { width: 100%; margin-top: 18px; padding: 14px; }
-        .btn.ghost { background: #fff; color: var(--gold-hover); border: 1px solid var(--gold-primary); }
-        .btn.ghost:hover { background: var(--gold-soft); }
-        .btn.sm { padding: 6px 10px; font-size: .88rem; }
-        .btn.danger { background: #fff; color: var(--bad); border: 1px solid #E8B4B4; }
-        .btn.danger:hover { background: #FDECEC; }
+        .btn:hover { background: var(--accent-hover); }
+        .btn:active { transform: scale(0.98); }
+        .btn.block { width: 100%; margin-top: 20px; height: 48px; font-size: 1rem; }
+        .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--field-line); }
+        .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+        .btn.sm { height: 32px; padding: 0 12px; font-size: .875rem; }
+        .btn.icon { width: 32px; padding: 0; }
+        .btn.danger { background: var(--surface); color: var(--bad); border-color: rgba(168, 68, 58, 0.28); }
+        .btn.danger:hover { background: var(--bad-soft); }
         .btn:disabled { opacity: .55; cursor: wait; }
-        .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .row.between { justify-content: space-between; }
-        .hint { color: var(--text-light); font-size: .88rem; margin-top: 8px; }
-        .preview { margin-top: 12px; padding: 10px 12px; background: var(--gold-soft); border-radius: 8px; font-size: .95rem; }
+        .hint { color: var(--ink-2); font-size: .875rem; margin-top: 8px; }
+        .preview { margin-top: 16px; padding: 12px 16px; background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 8px; font-size: .9375rem; color: var(--ink-2); }
+        .preview b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
 
         /* ----- Lists / tables ----- */
-        table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-        th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #EEE6D6; vertical-align: top; }
-        th { font-weight: 500; color: var(--text-light); font-size: .85rem; background: #FCFAF5; }
+        table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--hairline-2); vertical-align: top; }
+        th { font-weight: 500; color: var(--ink-3); font-size: .8125rem; border-bottom-color: var(--hairline); }
+        td small { color: var(--ink-3); font-size: .8125rem; }
         td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-        tfoot td { font-weight: 600; border-top: 2px solid var(--gold-primary); }
+        td b { font-weight: 500; }
+        tfoot td { font-weight: 500; border-top: 1px solid var(--ink); border-bottom: none; }
         .table-wrap { overflow-x: auto; }
-        .empty { color: var(--text-light); text-align: center; padding: 24px 0; }
-        .chip { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: .8rem; font-weight: 500; white-space: nowrap; }
-        .chip.wait { background: #FFF3E0; color: var(--warn); }
-        .chip.ok { background: #E8F5E9; color: var(--ok); }
-        .chip.done { background: #ECEFF1; color: #455A64; }
-        .chip.cancel { background: #FDECEC; color: var(--bad); }
-        .booking { border: 1px solid #EEE6D6; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
-        .booking .time { font-weight: 600; color: var(--gold-hover); }
-        .booking .who { font-weight: 500; font-size: 1.05rem; }
-        .booking .meta { color: var(--text-light); font-size: .92rem; margin: 2px 0 10px; }
-        .booking a { color: #1E88E5; text-decoration: none; }
-        .day-head { margin: 18px 0 8px; font-weight: 500; color: var(--text-light); }
+        .empty { color: var(--ink-3); text-align: center; padding: 24px 0; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 500; white-space: nowrap; color: var(--ink-2); }
+        .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .chip.wait { color: var(--warn); }
+        .chip.ok { color: var(--ok); }
+        .chip.done { color: var(--ink-3); }
+        .chip.cancel { color: var(--bad); }
+        .booking { border: 1px solid var(--hairline); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+        .booking .time { font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+        .booking .who { font-weight: 500; font-size: 1rem; margin-top: 2px; }
+        .booking .meta { color: var(--ink-2); font-size: .875rem; margin: 2px 0 12px; }
+        .booking a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--field-line); text-underline-offset: 3px; font-weight: 400; font-variant-numeric: tabular-nums; }
+        .day-head { margin: 24px 0 8px; font-size: .875rem; font-weight: 500; color: var(--ink-2); }
         .day-head:first-child { margin-top: 0; }
 
-        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-        .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-        .kpi .k { color: var(--text-light); font-size: .85rem; }
-        .kpi .v { font-size: 1.45rem; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
-        .kpi.main { background: linear-gradient(135deg, #C5A059, #A68340); border: none; color: #fff; }
-        .kpi.main .k { color: rgba(255,255,255,.85); }
+        /* ----- ตัวเลขสรุป: กำไรสุทธิเป็นตัวเด่นของหน้า ----- */
+        .kpis {
+            display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 16px;
+            background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden;
+        }
+        .kpi { padding: 16px 20px; border-left: 1px solid var(--hairline); }
+        .kpi .k { color: var(--ink-2); font-size: .875rem; }
+        .kpi .k small { color: var(--ink-3); font-size: .8125rem; }
+        .kpi .v { font-size: 1.375rem; font-weight: 500; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.3; }
+        .kpi .v .cur, .kpi.main .v .cur { font-size: .6em; color: var(--ink-3); font-weight: 400; margin-left: 4px; }
+        .kpi.main {
+            grid-column: 1 / -1; border-left: none; border-bottom: 1px solid var(--hairline); padding: 24px 20px;
+            border-top: 2px solid var(--gold);
+        }
+        .kpi.main .v { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 2.75rem; line-height: 1.1; margin-top: 8px; color: var(--ink); }
+        .kpi.main .v.neg { color: var(--bad); }
+        .kpi:nth-child(2) { border-left: none; }
+        @media (max-width: 600px) {
+            .kpis { grid-template-columns: 1fr 1fr; }
+            .kpi:nth-child(4) { border-left: none; }
+            .kpi:nth-child(2), .kpi:nth-child(3) { border-bottom: 1px solid var(--hairline); }
+            .kpi.main .v { font-size: 2.25rem; }
+        }
         .neg { color: var(--bad); }
 
-        .stylist-row { display: grid; grid-template-columns: 1.3fr 1.2fr 90px auto; gap: 10px; align-items: end;
-            padding: 12px 0; border-bottom: 1px solid #EEE6D6; }
+        .stylist-row { display: grid; grid-template-columns: 1.3fr 1.2fr 88px auto; gap: 12px; align-items: end;
+            padding: 12px 0; border-bottom: 1px solid var(--hairline-2); }
         .stylist-row:last-child { border-bottom: none; }
         @media (max-width: 600px) {
             .stylist-row { grid-template-columns: 1fr 1fr; }
@@ -135,36 +178,53 @@
             .hide-sm { display: none; }
         }
 
-        dialog#editDialog { border: none; border-radius: 12px; padding: 22px; width: min(560px, calc(100% - 24px));
-            box-shadow: 0 20px 50px rgba(0,0,0,.25); }
-        dialog#editDialog::backdrop { background: rgba(0,0,0,.45); }
+        dialog#editDialog { border: none; border-radius: 16px; padding: 24px; width: min(560px, calc(100% - 24px));
+            box-shadow: 0 16px 40px rgba(30, 27, 24, .2); color: var(--ink); }
+        dialog#editDialog::backdrop { background: rgba(30, 27, 24, .48); }
         .act-cell { white-space: nowrap; text-align: right; }
+        .act-cell .btn + .btn { margin-left: 4px; }
         tr.exp-row { cursor: pointer; }
-        tr.exp-row:hover td { background: var(--gold-soft); }
-        tr.exp-row .caret { display: inline-block; color: var(--gold-primary); transition: transform .15s; }
-        tr.exp-row.open .caret { transform: rotate(90deg); }
-        tr.det-row > td { background: #FBF8F1; padding: 6px 10px; }
-        .det-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #E6DCC4; }
+        tr.exp-row td { transition: background-color 150ms var(--ease); }
+        tr.exp-row:hover td { background: var(--surface-2); }
+        tr.exp-row.open td { background: var(--accent-soft); }
+        tr.exp-row .caret { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; color: var(--ink-3); transition: transform 150ms var(--ease); }
+        tr.exp-row.open .caret { transform: rotate(90deg); color: var(--accent); }
+        tr.det-row > td { background: var(--surface-2); padding: 4px 12px; }
+        .det-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--hairline); }
         .det-item:last-child { border-bottom: none; }
-        .det-txt small { display: block; color: var(--text-light); }
-        .act-cell .btn { margin-left: 4px; }
+        .det-txt small { display: block; color: var(--ink-3); font-variant-numeric: tabular-nums; }
         @media print { .no-print-actions .act-cell, .no-print-actions th:last-child { display: none; } }
         #toast {
-            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
-            background: #2C2C2C; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: .95rem;
-            transition: all .25s; pointer-events: none; z-index: 100; max-width: calc(100% - 32px);
+            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(8px); opacity: 0;
+            background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 10px; font-size: .9375rem;
+            transition: opacity 200ms var(--ease), transform 200ms var(--ease); pointer-events: none; z-index: 100; max-width: calc(100% - 32px);
         }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         #toast.error { background: var(--bad); }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
 
         @media print {
             .tabs, .topbar button, .no-print, #tab-summary .row .btn { display: none !important; }
             body { background: #fff; }
-            .card, .kpi { box-shadow: none; }
         }
     </style>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+</svg>
 
 <!-- ================= เข้าสู่ระบบ ================= -->
 <div id="login" class="login-wrap">
@@ -192,11 +252,11 @@
         <button class="btn ghost sm" id="logoutBtn">ออกจากระบบ</button>
     </header>
     <nav class="tabs" id="tabs">
-        <button data-tab="bookings" class="active">📅 คิวจอง</button>
-        <button data-tab="jobs">✂️ บันทึกงาน</button>
-        <button data-tab="summary">💰 สรุปรายเดือน</button>
-        <button data-tab="expenses">🧾 รายจ่ายร้าน</button>
-        <button data-tab="stylists">👤 จัดการช่าง</button>
+        <button data-tab="bookings" class="active"><svg class="ico"><use href="#i-calendar"/></svg>คิวจอง</button>
+        <button data-tab="jobs"><svg class="ico"><use href="#i-scissors"/></svg>บันทึกงาน</button>
+        <button data-tab="summary"><svg class="ico"><use href="#i-chart"/></svg>สรุปรายเดือน</button>
+        <button data-tab="expenses"><svg class="ico"><use href="#i-receipt"/></svg>รายจ่ายร้าน</button>
+        <button data-tab="stylists"><svg class="ico"><use href="#i-users"/></svg>จัดการช่าง</button>
     </nav>
 
     <main>
@@ -242,7 +302,7 @@
             <div class="card">
                 <div class="row between"><h2 style="margin:0">งานวันที่ <span id="jobDayLabel"></span></h2>
                     <input type="date" id="jobListDate" style="width:auto"></div>
-                <div class="table-wrap" style="margin-top:12px"><table id="jobTable"></table></div>
+                <div class="table-wrap" style="margin-top:16px"><table id="jobTable"></table></div>
             </div>
         </section>
 
@@ -251,17 +311,17 @@
             <div class="row between" style="margin-bottom:16px">
                 <div class="row"><label for="sumMonth" style="margin:0">เดือน</label><input type="month" id="sumMonth" style="width:auto"></div>
                 <div class="row">
-                    <button class="btn ghost sm" id="csvBtn">⬇ ดาวน์โหลด Excel (CSV)</button>
-                    <button class="btn ghost sm" onclick="window.print()">🖨 พิมพ์</button>
+                    <button class="btn ghost sm" id="csvBtn"><svg class="ico"><use href="#i-download"/></svg>ดาวน์โหลด Excel (CSV)</button>
+                    <button class="btn ghost sm" onclick="window.print()"><svg class="ico"><use href="#i-printer"/></svg>พิมพ์</button>
                 </div>
             </div>
             <div class="kpis" id="sumKpis"></div>
-            <div class="card"><h2>สรุปตามช่าง</h2><p class="hint" style="margin:-6px 0 10px">กดที่ชื่อช่างหรือวันที่ เพื่อดูงานแต่ละรายการ แล้วกด ✏️ แก้ หรือ ✕ ลบ ได้เลย</p><div class="table-wrap"><table id="sumStylists"></table></div></div>
+            <div class="card"><h2>สรุปตามช่าง</h2><p class="hint" style="margin:-12px 0 12px">กดที่ชื่อช่างหรือวันที่เพื่อดูงานแต่ละรายการ แก้หรือลบได้จากตรงนั้น</p><div class="table-wrap"><table id="sumStylists"></table></div></div>
             <div class="card"><h2>สรุปรายวัน</h2><div class="table-wrap"><table id="sumDays"></table></div></div>
             <div class="card"><h2>รายจ่ายตามหมวด</h2><div class="table-wrap"><table id="sumExpenses"></table></div></div>
             <div class="card no-print-actions">
                 <h2>รายการงานทั้งเดือน</h2>
-                <p class="hint" style="margin:-6px 0 10px">กรอกผิดตรงไหน กด ✏️ เพื่อแก้ หรือ ✕ เพื่อลบ ยอดสรุปและชีตจะอัปเดตทันที</p>
+                <p class="hint" style="margin:-12px 0 12px">กรอกผิดตรงไหน กดแก้หรือลบได้ ยอดสรุปและชีตจะอัปเดตทันที</p>
                 <div class="table-wrap"><table id="sumJobList"></table></div>
             </div>
             <div class="card no-print-actions">
@@ -290,7 +350,7 @@
             </div>
             <div class="card">
                 <div class="row between"><h2 style="margin:0">รายจ่ายเดือน</h2><input type="month" id="expMonth" style="width:auto"></div>
-                <div class="table-wrap" style="margin-top:12px"><table id="expTable"></table></div>
+                <div class="table-wrap" style="margin-top:16px"><table id="expTable"></table></div>
             </div>
         </section>
 
@@ -298,7 +358,7 @@
         <section id="tab-stylists" hidden>
             <div class="card">
                 <h2>ช่างที่ทำงานอยู่</h2>
-                <p class="hint" style="margin:-6px 0 8px">รายชื่อนี้จะแสดงในหน้าจองคิวของลูกค้าทันที · "ลบออก" แล้วประวัติงานเก่ายังอยู่ครบ</p>
+                <p class="hint" style="margin:-12px 0 8px">รายชื่อนี้จะแสดงในหน้าจองคิวของลูกค้าทันที · "ลบออก" แล้วประวัติงานเก่ายังอยู่ครบ</p>
                 <div id="stActive"></div>
             </div>
             <div class="card">
@@ -309,7 +369,7 @@
                         <div class="form-group"><label for="stTitle">ตำแหน่ง</label><input id="stTitle" placeholder="เช่น Senior Stylist"></div>
                         <div class="form-group"><label for="stCommission">ส่วนแบ่งช่าง (%)</label><input type="number" id="stCommission" min="0" max="100" value="40" required></div>
                     </div>
-                    <button class="btn block" type="submit">+ เพิ่มช่าง</button>
+                    <button class="btn block" type="submit"><svg class="ico"><use href="#i-plus"/></svg>เพิ่มช่าง</button>
                 </form>
             </div>
             <div class="card" id="stInactiveCard" hidden>
@@ -325,7 +385,7 @@
         <h2 id="editTitle">แก้ไขรายการ</h2>
         <div class="grid" id="editFields"></div>
         <div class="preview" id="editPreview" hidden></div>
-        <div class="row" style="margin-top:18px; justify-content:flex-end">
+        <div class="row" style="margin-top:20px; justify-content:flex-end">
             <button type="button" class="btn ghost" id="editCancel">ยกเลิก</button>
             <button type="submit" class="btn" id="editSave">บันทึกการแก้ไข</button>
         </div>
@@ -499,7 +559,7 @@ let BOOKINGS = [];
 
 async function loadBookings() {
     const box = $('bkList');
-    box.innerHTML = '<p class="empty">กำลังโหลด...</p>';
+    box.innerHTML = '<p class="empty">กำลังโหลด…</p>';
     try {
         BOOKINGS = await api('bookings', { from: $('bkFrom').value, to: $('bkTo').value });
     } catch (e) { box.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
@@ -515,8 +575,8 @@ async function loadBookings() {
             <div class="who">คุณ${esc(b.name)} · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>
             <div class="meta">${esc(b.service)} · ${esc(b.stylist)}</div>
             ${open ? `<div class="row">
-                ${st === 'รอยืนยัน' ? '<button class="btn ghost sm" data-act="confirm">✓ ยืนยันคิว</button>' : ''}
-                <button class="btn sm" data-act="done">✂️ ทำเสร็จ → บันทึกงาน</button>
+                ${st === 'รอยืนยัน' ? '<button class="btn ghost sm" data-act="confirm"><svg class="ico"><use href="#i-check"/></svg>ยืนยันคิว</button>' : ''}
+                <button class="btn sm" data-act="done"><svg class="ico"><use href="#i-scissors"/></svg>ทำเสร็จแล้ว บันทึกงาน</button>
                 <button class="btn danger sm" data-act="cancel">ยกเลิก</button></div>` : ''}
         </div>`;
     });
@@ -615,7 +675,7 @@ async function renderJobs() {
         <td>${esc(j.stylistName)}</td>
         <td>${esc(j.service)}${j.customer ? `<br><small>คุณ${esc(j.customer)} · ${esc(j.payment)}</small>` : `<br><small>${esc(j.payment)}</small>`}</td>
         <td class="num">${baht(j.price)}</td><td class="num">${baht(j.stylistShare)}</td><td class="num hide-sm">${baht(j.shopShare)}</td>
-        <td><button class="btn danger sm" data-del="${esc(j.id)}" title="ลบ">✕</button></td></tr>`).join('')}</tbody>
+        <td><button class="btn danger sm icon" data-del="${esc(j.id)}" title="ลบ" aria-label="ลบ"><svg class="ico"><use href="#i-x"/></svg></button></td></tr>`).join('')}</tbody>
     <tfoot><tr><td colspan="2">รวม ${jobs.length} งาน</td><td class="num">${baht(sum('price'))}</td><td class="num">${baht(sum('stylistShare'))}</td><td class="num hide-sm">${baht(sum('shopShare'))}</td><td></td></tr></tfoot>`;
 }
 
@@ -653,7 +713,7 @@ async function renderExpenses() {
     if (!xs.length) { tbl.innerHTML = `<tr><td class="empty">ยังไม่มีรายจ่ายเดือน${thMonth(m)}</td></tr>`; return; }
     tbl.innerHTML = `<thead><tr><th>วันที่</th><th>หมวด</th><th>รายการ</th><th class="num">จำนวนเงิน</th><th></th></tr></thead>
     <tbody>${xs.map(x => `<tr><td>${thDate(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.item)}</td><td class="num">${baht(x.amount)}</td>
-        <td><button class="btn danger sm" data-del="${esc(x.id)}">✕</button></td></tr>`).join('')}</tbody>
+        <td><button class="btn danger sm icon" data-del="${esc(x.id)}" title="ลบ" aria-label="ลบ"><svg class="ico"><use href="#i-x"/></svg></button></td></tr>`).join('')}</tbody>
     <tfoot><tr><td colspan="3">รวม</td><td class="num">${baht(xs.reduce((t, x) => t + Number(x.amount), 0))}</td><td></td></tr></tfoot>`;
 }
 $('expTable').addEventListener('click', async e => {
@@ -700,22 +760,22 @@ async function renderSummary(cached) {
     if (!data) try { data = await getMonth(m, true); } catch (e) { $('sumKpis').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
     const r = computeSummary(data);
     $('sumKpis').innerHTML = `
-        <div class="kpi main"><div class="k">กำไรสุทธิร้าน · ${thMonth(m)}</div><div class="v ${r.net < 0 ? 'neg' : ''}">${baht(r.net)} ฿</div></div>
-        <div class="kpi"><div class="k">ยอดขายรวม (${r.count} งาน)</div><div class="v">${baht(r.revenue)}</div></div>
-        <div class="kpi"><div class="k">จ่ายส่วนแบ่งช่าง</div><div class="v">${baht(r.stylistPay)}</div></div>
-        <div class="kpi"><div class="k">ส่วนของร้าน</div><div class="v">${baht(r.shop)}</div></div>
-        <div class="kpi"><div class="k">รายจ่ายร้าน</div><div class="v">${baht(r.expense)}</div></div>`;
+        <div class="kpi main"><div class="k">กำไรสุทธิร้าน · ${thMonth(m)}</div><div class="v ${r.net < 0 ? 'neg' : ''}">${baht(r.net)}<span class="cur">บาท</span></div></div>
+        <div class="kpi"><div class="k">ยอดขายรวม <small>· ${r.count} งาน</small></div><div class="v">${baht(r.revenue)}<span class="cur">บาท</span></div></div>
+        <div class="kpi"><div class="k">จ่ายส่วนแบ่งช่าง</div><div class="v">${baht(r.stylistPay)}<span class="cur">บาท</span></div></div>
+        <div class="kpi"><div class="k">ส่วนของร้าน</div><div class="v">${baht(r.shop)}<span class="cur">บาท</span></div></div>
+        <div class="kpi"><div class="k">รายจ่ายร้าน</div><div class="v">${baht(r.expense)}<span class="cur">บาท</span></div></div>`;
 
     const sts = Object.values(r.byStylist).sort((a, b) => b.revenue - a.revenue);
     $('sumStylists').innerHTML = sts.length ? `<thead><tr><th>ช่าง</th><th class="num">จำนวนงาน</th><th class="num">ยอดขาย</th><th class="num">ช่างได้</th><th class="num">ร้านได้</th></tr></thead>
-        <tbody>${sts.map(s => `<tr class="exp-row${OPEN.has('s:' + s.id) ? ' open' : ''}" data-open="s:${esc(s.id)}"><td><span class="caret">▸</span> ${esc(s.name)}</td><td class="num">${s.count}</td><td class="num">${baht(s.revenue)}</td><td class="num"><b>${baht(s.stylist)}</b></td><td class="num">${baht(s.shop)}</td></tr>${OPEN.has('s:' + s.id) ? detailRow(data.jobs.filter(j => j.stylistId === s.id), 5, false) : ''}`).join('')}</tbody>
+        <tbody>${sts.map(s => `<tr class="exp-row${OPEN.has('s:' + s.id) ? ' open' : ''}" data-open="s:${esc(s.id)}"><td><svg class="ico caret"><use href="#i-chevron"/></svg>${esc(s.name)}</td><td class="num">${s.count}</td><td class="num">${baht(s.revenue)}</td><td class="num"><b>${baht(s.stylist)}</b></td><td class="num">${baht(s.shop)}</td></tr>${OPEN.has('s:' + s.id) ? detailRow(data.jobs.filter(j => j.stylistId === s.id), 5, false) : ''}`).join('')}</tbody>
         <tfoot><tr><td>รวม</td><td class="num">${r.count}</td><td class="num">${baht(r.revenue)}</td><td class="num">${baht(r.stylistPay)}</td><td class="num">${baht(r.shop)}</td></tr></tfoot>`
         : '<tr><td class="empty">ยังไม่มีงานในเดือนนี้</td></tr>';
 
     const days = Object.keys(r.byDay).sort();
     $('sumDays').innerHTML = days.length ? `<thead><tr><th>วันที่</th><th class="num">งาน</th><th class="num">ยอดขาย</th><th class="num hide-sm">ช่างได้</th><th class="num">ร้านได้</th></tr></thead>
-        <tbody>${days.map(d => { const x = r.byDay[d]; return `<tr class="exp-row${OPEN.has('d:' + d) ? ' open' : ''}" data-open="d:${esc(d)}"><td><span class="caret">▸</span> ${thDate(d)}</td><td class="num">${x.count}</td><td class="num">${baht(x.revenue)}</td><td class="num hide-sm">${baht(x.stylist)}</td><td class="num">${baht(x.shop)}</td></tr>${OPEN.has('d:' + d) ? detailRow(data.jobs.filter(j => j.date === d), 5, true) : ''}`; }).join('')}</tbody>`
-        : '<tr><td class="empty">-</td></tr>';
+        <tbody>${days.map(d => { const x = r.byDay[d]; return `<tr class="exp-row${OPEN.has('d:' + d) ? ' open' : ''}" data-open="d:${esc(d)}"><td><svg class="ico caret"><use href="#i-chevron"/></svg>${thDate(d)}</td><td class="num">${x.count}</td><td class="num">${baht(x.revenue)}</td><td class="num hide-sm">${baht(x.stylist)}</td><td class="num">${baht(x.shop)}</td></tr>${OPEN.has('d:' + d) ? detailRow(data.jobs.filter(j => j.date === d), 5, true) : ''}`; }).join('')}</tbody>`
+        : '<tr><td class="empty">ยังไม่มีงานในเดือนนี้</td></tr>';
 
     const cats = Object.keys(r.byCat);
     $('sumExpenses').innerHTML = cats.length ? `<tbody>${cats.map(c => `<tr><td>${esc(c)}</td><td class="num">${baht(r.byCat[c])}</td></tr>`).join('')}</tbody>
@@ -731,7 +791,7 @@ function detailRow(jobs, cols, showStylist) {
     const rows = jobs.map(j => `<div class="det-item">
         <div class="det-txt">${showStylist ? `<b>${esc(j.stylistName)}</b> · ` : `${thDate(j.date)} · `}${esc(j.service)}${j.customer ? ` · คุณ${esc(j.customer)}` : ''}
             <small>ราคา ${baht(j.price)} · ช่างได้ ${baht(j.stylistShare)} (${esc(j.commission)}%)</small></div>
-        <div class="act-cell"><button class="btn ghost sm" data-edit-job="${esc(j.id)}" title="แก้ไข">✏️ แก้</button><button class="btn danger sm" data-del-job="${esc(j.id)}" title="ลบ">✕ ลบ</button></div>
+        <div class="act-cell"><button class="btn ghost sm" data-edit-job="${esc(j.id)}" title="แก้ไข"><svg class="ico"><use href="#i-pencil"/></svg>แก้</button><button class="btn danger sm" data-del-job="${esc(j.id)}" title="ลบ"><svg class="ico"><use href="#i-x"/></svg>ลบ</button></div>
     </div>`).join('');
     return `<tr class="det-row"><td colspan="${cols}">${rows || '<span class="hint">ไม่มีรายการ</span>'}</td></tr>`;
 }
@@ -742,13 +802,13 @@ function renderEntryLists(data) {
             <td>${thDate(j.date)}</td><td>${esc(j.stylistName)}</td>
             <td>${esc(j.service)}${j.customer ? `<br><small>คุณ${esc(j.customer)}</small>` : ''}</td>
             <td class="num">${baht(j.price)}</td><td class="num hide-sm">${esc(j.commission)}</td><td class="num">${baht(j.stylistShare)}</td>
-            <td class="act-cell"><button class="btn ghost sm" data-edit-job="${esc(j.id)}" title="แก้ไข">✏️</button><button class="btn danger sm" data-del-job="${esc(j.id)}" title="ลบ">✕</button></td></tr>`).join('')}</tbody>`
+            <td class="act-cell"><button class="btn ghost sm icon" data-edit-job="${esc(j.id)}" title="แก้ไข" aria-label="แก้ไข"><svg class="ico"><use href="#i-pencil"/></svg></button><button class="btn danger sm icon" data-del-job="${esc(j.id)}" title="ลบ" aria-label="ลบ"><svg class="ico"><use href="#i-x"/></svg></button></td></tr>`).join('')}</tbody>`
         : '<tr><td class="empty">ยังไม่มีงานในเดือนนี้</td></tr>';
 
     const xs = data.expenses.slice().sort((a, b) => a.date.localeCompare(b.date));
     $('sumExpList').innerHTML = xs.length ? `<thead><tr><th>วันที่</th><th>หมวด</th><th>รายการ</th><th class="num">จำนวนเงิน</th><th></th></tr></thead>
         <tbody>${xs.map(x => `<tr><td>${thDate(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.item)}</td><td class="num">${baht(x.amount)}</td>
-            <td class="act-cell"><button class="btn ghost sm" data-edit-exp="${esc(x.id)}" title="แก้ไข">✏️</button><button class="btn danger sm" data-del-exp="${esc(x.id)}" title="ลบ">✕</button></td></tr>`).join('')}</tbody>`
+            <td class="act-cell"><button class="btn ghost sm icon" data-edit-exp="${esc(x.id)}" title="แก้ไข" aria-label="แก้ไข"><svg class="ico"><use href="#i-pencil"/></svg></button><button class="btn danger sm icon" data-del-exp="${esc(x.id)}" title="ลบ" aria-label="ลบ"><svg class="ico"><use href="#i-x"/></svg></button></td></tr>`).join('')}</tbody>`
         : '<tr><td class="empty">ยังไม่มีรายจ่ายในเดือนนี้</td></tr>';
 }
 
